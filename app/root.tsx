@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  isRouteErrorResponse,
   Links,
   Meta,
   Outlet,
@@ -65,6 +66,21 @@ export default function App() {
 
 export function ErrorBoundary() {
   const error = useRouteError();
+
+  if (isRouteErrorResponse(error)) {
+    return (
+      <div className="p-2 text-black">
+        <h1>
+          {error.status} {error.statusText}
+        </h1>
+        {error.status < 500 && typeof error.data === "string" ? (
+          <p>{error.data}</p>
+        ) : (
+          <pre>Unknown.</pre>
+        )}
+      </div>
+    );
+  }
 
   if (typeof document === "undefined") {
     console.error(error);
