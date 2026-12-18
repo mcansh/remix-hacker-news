@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      time: "10:00"
+      timezone: America/Detroit
+    assignees:
+      - mcansh
+    groups:
+      react-router:
+        patterns:
+          - "@react-router/*"
+          - react-router
+      tailwindcss:
+        patterns:
+          - "@tailwindcss/*"
+          - tailwindcss
+      vite:
+        patterns:
+          - "@vitejs/*"
+          - "@vitest/*"
+          - vite
+          - vitest
