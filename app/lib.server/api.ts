@@ -62,7 +62,8 @@ const UserSchema = z.object({
   created: z.number(),
   karma: z.number(),
   about: z.string().optional(),
-  submitted: z.array(z.number()),
+  // Firebase omits this when the user has no stories or comments.
+  submitted: z.array(z.number()).default([]),
 });
 
 const CommentSchema = z.object({
@@ -116,7 +117,9 @@ class Api {
     url.searchParams.set("print", "pretty");
     const response = await throwIfHttpError(fetch(url));
 
-    const data = await response.json();
+    const data: unknown = await response.json();
+    // Firebase returns JSON `null` for a username that does not exist.
+    if (data === null) return null;
     const user = UserSchema.parse(data);
     return { user, posts: [] };
   }

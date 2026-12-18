@@ -3,7 +3,14 @@ import { api } from "~/lib.server/api";
 import type { Route } from "./+types/user.$username";
 
 export async function loader({ params }: Route.LoaderArgs) {
-  const { user } = await api.get_user(params.username);
+  const result = await api.get_user(params.username);
+  if (result == null) {
+    throw new Response("User not found", {
+      status: 404,
+      statusText: "Not Found",
+    });
+  }
+  const { user } = result;
   const meta = [
     { title: `${user.id} | Remix Hacker News` },
     { name: "description", content: "Hacker News made with Remix.run" },
