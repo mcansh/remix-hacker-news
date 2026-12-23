@@ -1,0 +1,210 @@
+import type { Cache, CacheEntry } from "@epic-web/cachified"
+import { cachified, totalTtl } from "@epic-web/cachified"
+import { throwIfHttpError } from "fetch-extras"
+import { LRUCache } from "lru-cache"
+import * as s from "remix/data-schema"
+import * as timeago from "time-ago"
+
+/* lru cache is not part of this package but a simple non-persistent cache */
+const lruInstance = new LRUCache<string, CacheEntry>({ max: 1000 })
+
+const lru: Cache = {
+  set(key, value) {
+    let ttl = totalTtl(value?.metadata)
+    return lruInstance.set(key, value, {
+      ttl: ttl === Infinity ? undefined : ttl,
+      start: value?.metadata?.createdTime,
+    })
+  },
+  get(key) {
+    return lruInstance.get(key)
+  },
+  delete(key) {
+    return lruInstance.delete(key)
+  },
+}
+
+function getUrl(url: string | URL | Request): string {
+  if (url instanceof URL) return url.href
+  if (url instanceof Request) return url.url
+  return url
+}
+
+function cachedFetch<T, Schema extends s.Schema<unknown, T>>(
+  url: string | URL | Request,
+  schema: Schema,
+) {
+  let key = getUrl(url)
+  return cachified({
+    key,
+    cache: lru,
+    async getFreshValue() {
+      console.log(`Fetching fresh value for ${key}`)
+      let response = await throwIfHttpError(fetch(url))
+      let data = await response.json()
+      return s.parse(schema, data) as T
+    },
+    ttl: 120_000 /* Two minutes */,
+    staleWhileRevalidate: 300_000 /* Five minutes */,
+  })
+}
+
+const PostSchema = s.object({
+  by: s.string(),
+  descendants: s.optional(s.number()),
+  id: s.number(),
+  kids: s.optional(s.array(s.number())),
+  score: s.number(),
+  time: s.number(),
+  title: s.string(),
+  type: s.enum_(["job", "story", "poll", "pollopt", "comment"]),
+  url: s.optional(s.string()),
+  text: s.optional(s.string()),
+})
+
+const UserSchema = s.object({
+  id: s.string(),
+  created: s.number(),
+  karma: s.number(),
+  about: s.optional(s.string()),
+  submitted: s.array(s.number()),
+})
+
+const CommentSchema = s.object({
+  by: s.optional(s.string()),
+  id: s.number(),
+  kids: s.optional(s.array(s.number())),
+  parent: s.number(),
+  text: s.optional(s.string()),
+  time: s.number(),
+  type: s.literal("comment"),
+})
+
+export type Post = s.InferOutput<typeof PostSchema> & {
+  relative_date: string
+}
+
+export type Feed = Array<Omit<Post, "text" | "kids"> & { number: number }>
+
+type CommentNoKids = Omit<s.InferOutput<typeof CommentSchema>, "kids">
+
+export type Comment = CommentNoKids & {
+  kids: Array<Comment>
+  relative_date: string
+}
+
+type Endpoint =
+  | "/askstories.json"
+  | "/topstories.json"
+  | "/jobstories.json"
+  | "/newstories.json"
+  | "/showstories.json"
+  | `/user/${string}.json`
+  | `/item/${number}.json`
+  | (`/${string}.json` & {})
+
+class Api {
+  #base_url = "https://hacker-news.firebaseio.com"
+
+  #get_url(path: Endpoint) {
+    return new URL(this.#formatPath(path), this.#base_url)
+  }
+
+  #formatPath(string: string) {
+    let parts = string.split("/")
+    if (parts.at(0) !== "v0") parts.unshift("v0")
+    return "/" + parts.filter(Boolean).join("/")
+  }
+
+  async get_user(username: string) {
+    let url = this.#get_url(`/user/${username}.json`)
+    url.searchParams.set("print", "pretty")
+    let response = await throwIfHttpError(fetch(url))
+
+    let data = await response.json()
+    let user = s.parse(UserSchema, data)
+    return { user, posts: [] }
+  }
+
+  async get_posts(
+    endpoint: Endpoint,
+    hidden: Array<number> = [],
+    page: number = 1,
+  ): Promise<{
+    stories: Feed
+    has_more: boolean
+  }> {
+    let url = this.#get_url(endpoint)
+    let ids = await cachedFetch(url, s.array(s.number()))
+
+    let perPage = 30
+    let start = (page - 1) * perPage
+    let end = start + perPage
+
+    let critical_ids = ids.filter((id) => !hidden.includes(id)).slice(start, end)
+
+    let critical = await Promise.all(
+      critical_ids.map(async (id) => {
+        let url = this.#get_url(`/item/${id}.json`)
+        return cachedFetch(url, PostSchema)
+      }),
+    )
+
+    return {
+      has_more: ids.length > end,
+      stories: critical.map((item) => ({
+        number: (start += 1),
+        id: item.id,
+        title: item.title,
+        url: item.url,
+        relative_date: timeago.ago(item.time * 1000),
+        type: item.type,
+        time: item.time,
+        score: item.score,
+        by: item.by,
+        descendants: item.descendants,
+      })),
+    }
+  }
+
+  async get_post(id: number): Promise<Post> {
+    let url = this.#get_url(`/item/${id}.json`)
+    let story = await cachedFetch(url, PostSchema)
+
+    return {
+      ...story,
+      relative_date: timeago.ago(story.time * 1000),
+    }
+  }
+
+  async get_comments(kids: Array<number> | undefined): Promise<Comment[]> {
+    if (!kids) return []
+    let comments = await Promise.all(kids.map((id) => this.get_comment(id)))
+
+    let childComments = await Promise.all(
+      comments.map(async (comment) => {
+        if (!comment.kids) return []
+        return this.get_comments(comment.kids)
+      }),
+    )
+
+    return comments.map((comment, index) => {
+      let kids = childComments[index] ?? []
+      return {
+        ...comment,
+        kids: kids.filter((kid) => kid.by != undefined || kid.text != undefined),
+      }
+    })
+  }
+
+  async get_comment(id: number) {
+    let url = this.#get_url(`/item/${id}.json`)
+    let comment = await cachedFetch(url, CommentSchema)
+    return {
+      ...comment,
+      relative_date: timeago.ago(comment.time * 1000),
+    }
+  }
+}
+
+export const api = new Api()
