@@ -1,5 +1,6 @@
-import { Outlet } from "react-router";
-import { Header } from "~/components/header";
+import { Outlet } from "react-router"
+
+import { Header } from "~/components/header"
 
 export default function Layout() {
   return (
@@ -9,5 +10,5 @@ export default function Layout() {
         <Outlet />
       </div>
     </div>
-  );
+  )
 }

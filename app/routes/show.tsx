@@ -1,20 +1,21 @@
-import { Feed } from "~/components/feed";
-import { api } from "~/lib.server/api";
-import type { Route } from "./+types/show";
+import { Feed } from "~/components/feed"
+import { api } from "~/lib.server/api"
+
+import type { Route } from "./+types/show"
 
 export const loader = async () => {
-  const { stories } = await api.get_posts("/showstories.json");
+  let { stories } = await api.get_posts("/showstories.json")
 
-  return { stories };
-};
+  return { stories }
+}
 
-export const meta = (): Route.MetaDescriptors => {
-  return [
+export const meta = (): Route.MetaDescriptors =>
+  [
     { title: "Show | Remix Hacker News" },
     { name: "description", content: "Hacker News made with Remix.run" },
-  ];
-};
+  ]
+
 
 export default function ShowPage({ loaderData }: Route.ComponentProps) {
-  return <Feed stories={loaderData.stories} />;
+  return <Feed stories={loaderData.stories} />
 }
