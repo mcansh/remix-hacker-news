@@ -30,10 +30,7 @@ function getUrl(url: string | URL | Request): string {
   return url
 }
 
-function cachedFetch<T, Schema extends s.Schema<unknown, T>>(
-  url: string | URL | Request,
-  schema: Schema,
-) {
+function cachedFetch<T>(url: string | URL | Request, schema: s.Schema<unknown, T>) {
   let key = getUrl(url)
   return cachified({
     key,
@@ -42,7 +39,7 @@ function cachedFetch<T, Schema extends s.Schema<unknown, T>>(
       console.log(`Fetching fresh value for ${key}`)
       let response = await throwIfHttpError(fetch(url))
       let data = await response.json()
-      return s.parse(schema, data) as T
+      return s.parse(schema, data)
     },
     ttl: 120_000 /* Two minutes */,
     staleWhileRevalidate: 300_000 /* Five minutes */,
