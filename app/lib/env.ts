@@ -1,4 +1,3 @@
-import { env as workerEnv } from "cloudflare:workers"
 import * as s from "remix/data-schema"
 import { minLength } from "remix/data-schema/checks"
 
@@ -18,4 +17,6 @@ const ENV_SCHEMA = s.object({
   }),
 })
 
-export const env = s.parse(ENV_SCHEMA, workerEnv)
+export function parseEnv(bindings: { SESSION_SECRETS?: string }) {
+  return s.parse(ENV_SCHEMA, bindings)
+}
