@@ -8,7 +8,7 @@ import { frontController } from "./controller.tsx"
 
 function navigation(t: TestContext, today: string) {
   t.useFakeTimers({ now: new Date(`${today}T00:15:00Z`) })
-  let router = createRouteTestRouter(t)
+  let router = createRouteTestRouter(t, async () => Response.json({ hits: [], nbPages: 0 }))
   router.map(routes.front, frontController)
   return async (day: string) => {
     let response = await router.fetch(testUrl(`/front?day=${day}`))
@@ -34,6 +34,21 @@ describe("Past controller", () => {
     let forward = navigation(t, "2029-02-28")
     assert.deepEqual(await forward("2029-01-31"), ["2029-02-01", "2029-02-28"])
     assert.deepEqual(await forward("2028-02-29"), ["2028-03-01", "2028-03-29", "2029-02-28"])
+  })
+
+  it("advances every month end without rolling into the wrong month", async (t) => {
+    let forward = navigation(t, "2033-12-31")
+    for (let month = 0; month < 24; month++) {
+      let last = new Date(Date.UTC(2031, month + 1, 0))
+      let day = last.toISOString().slice(0, 10)
+      let links = await forward(day)
+      assert.equal(links.length, 3, day)
+      for (let [index, offset] of [1, 12].entries()) {
+        let target = new Date(Date.UTC(2031, month + offset + 1, 0))
+        target.setUTCDate(Math.min(last.getUTCDate(), target.getUTCDate()))
+        assert.equal(links[index + 1], target.toISOString().slice(0, 10), day)
+      }
+    }
   })
 
   it("requests yesterday's stories in UTC and renders Algolia hits directly", async (t) => {
