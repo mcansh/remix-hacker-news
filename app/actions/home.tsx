@@ -5,13 +5,18 @@ import { createController } from "remix/router"
 
 import type { Comment } from "../lib/api.ts"
 import { api } from "../lib/api.ts"
+import { hideAction } from "../lib/session.ts"
 import { routes } from "../routes.ts"
 import { Document } from "../ui/document.tsx"
 import { Feed } from "../ui/feed.tsx"
 
-export const controller = createController(routes, {
+export const askController = createController(routes.ask, {
   actions: {
-    async ask(context) {
+    action() {
+      return hideAction(routes.ask.index.href())
+    },
+
+    async index(context) {
       let result = await api.get_posts("/askstories.json", [], 1)
       return context.render(
         <Document title="Ask | Remix Hacker News">
@@ -19,8 +24,16 @@ export const controller = createController(routes, {
         </Document>,
       )
     },
+  },
+})
 
-    async front(context) {
+export const frontController = createController(routes.front, {
+  actions: {
+    action() {
+      return hideAction(routes.ask.index.href())
+    },
+
+    async index(context) {
       try {
         let result = await api.get_posts("/frontstories.json", [], 1)
         return context.render(
@@ -37,8 +50,16 @@ export const controller = createController(routes, {
         )
       }
     },
+  },
+})
 
-    async home(context) {
+export const homeController = createController(routes.home, {
+  actions: {
+    action() {
+      return hideAction(routes.home.index.href())
+    },
+
+    async index(context) {
       let pageParam = context.url.searchParams.get("page")
 
       if (pageParam && pageParam === "1") {
@@ -62,7 +83,64 @@ export const controller = createController(routes, {
         </Document>,
       )
     },
+  },
+})
 
+export const newestController = createController(routes.newest, {
+  actions: {
+    action() {
+      return hideAction(routes.newest.index.href())
+    },
+
+    async index(context) {
+      let result = await api.get_posts("/newstories.json")
+
+      return context.render(
+        <Document title="New Links | Remix Hacker News">
+          <Feed stories={result.stories} />
+        </Document>,
+      )
+    },
+  },
+})
+
+export const jobsController = createController(routes.jobs, {
+  actions: {
+    action() {
+      return hideAction(routes.jobs.index.href())
+    },
+
+    async index(context) {
+      let result = await api.get_posts("/jobstories.json")
+
+      return context.render(
+        <Document>
+          <Feed stories={result.stories} />
+        </Document>,
+      )
+    },
+  },
+})
+
+export const showController = createController(routes.show, {
+  actions: {
+    action(context) {
+      return hideAction(routes.show.index.href())
+    },
+
+    async index(context) {
+      let result = await api.get_posts("/showstories.json")
+      return context.render(
+        <Document title="Show | Remix Hacker News">
+          <Feed stories={result.stories} />
+        </Document>,
+      )
+    },
+  },
+})
+
+export const controller = createController(routes, {
+  actions: {
     async item(context) {
       let id = Number.parseInt(context.params.id)
 
@@ -110,16 +188,6 @@ export const controller = createController(routes, {
       return context.render(<Comments comments={kids} />)
     },
 
-    async jobs(context) {
-      let result = await api.get_posts("/jobstories.json")
-
-      return context.render(
-        <Document>
-          <Feed stories={result.stories} />
-        </Document>,
-      )
-    },
-
     async login(context) {
       return new Response("404 | Not Found", { status: 404 })
     },
@@ -127,26 +195,7 @@ export const controller = createController(routes, {
     async news(context) {
       let id = context.url.searchParams.get("id")
       if (id) return redirect(routes.item.href({ id }))
-      return redirect(routes.home.href())
-    },
-
-    async newest(context) {
-      let result = await api.get_posts("/newstories.json")
-
-      return context.render(
-        <Document title="New Links | Remix Hacker News">
-          <Feed stories={result.stories} />
-        </Document>,
-      )
-    },
-
-    async show(context) {
-      let result = await api.get_posts("/showstories.json")
-      return context.render(
-        <Document title="Show | Remix Hacker News">
-          <Feed stories={result.stories} />
-        </Document>,
-      )
+      return redirect(routes.home.index.href())
     },
 
     async submit(context) {

@@ -1,16 +1,16 @@
-import { route } from "remix/routes"
+import { form, route } from "remix/routes"
 
 export const routes = route({
-  home: "/",
-  ask: "/ask",
+  home: form("/"),
+  ask: form("/ask"),
   item: "/item/:id",
   comments: "/item/:id/comments",
-  jobs: "/jobs",
-  newest: "/newest",
-  show: "/show",
+  jobs: form("/jobs"),
+  newest: form("/newest"),
+  show: form("/show"),
   user: "/user/:username",
   news: "/news",
-  front: "/front",
+  front: form("/front"),
   submit: "/submit",
   login: "/login",
 })

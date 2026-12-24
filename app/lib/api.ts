@@ -64,7 +64,7 @@ const UserSchema = s.object({
   created: s.number(),
   karma: s.number(),
   about: s.optional(s.string()),
-  submitted: s.array(s.number()),
+  submitted: s.defaulted(s.optional(s.array(s.number())), []),
 })
 
 const CommentSchema = s.object({
