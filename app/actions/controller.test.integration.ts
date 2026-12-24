@@ -1,9 +1,9 @@
 import assert from "remix/assert"
 import { after, before, describe, it } from "remix/test"
 
-import { createWorker } from "./worker.ts"
+import { createWorker } from "../../test/worker.ts"
 
-describe("feed and item routes", () => {
+describe("feed sessions in the Worker", () => {
   let base: URL
 
   let worker = createWorker()
@@ -55,36 +55,5 @@ describe("feed and item routes", () => {
     assert.ok(cookie)
     assert.doesNotMatch(await feed("/newest", cookie), /\bStory 1\b/)
     assert.match(await feed("/newest"), /\bStory 1\b/)
-  })
-
-  it("More appends the remaining stories and disappears on the last page", async () => {
-    let first = await feed("/")
-    assert.match(first, /href="\?page=2"[^>]*>More</)
-    assert.doesNotMatch(first, /\bStory 31\b/)
-    let second = await feed("/?page=2")
-    assert.match(second, /\bStory 1\b/)
-    assert.match(second, /\bStory 31\b/)
-    assert.doesNotMatch(second, />More</)
-  })
-
-  it("stories without comments link to the discussion", async () => {
-    assert.match(await feed("/"), /href="\/item\/51039009"[^>]*>discuss</)
-  })
-
-  it("invalid and first page parameters redirect without losing other parameters", async () => {
-    for (let page of ["1", "0", "-1", "1.5", "abc", "Infinity", "999999999999999999"]) {
-      assertRedirect(await request(`/?page=${page}&keep=yes`), "/?keep=yes")
-    }
-  })
-
-  it("the news alias redirects to the story or home", async () => {
-    assertRedirect(await request("/news?id=51039008"), "/item/51039008")
-    assertRedirect(await request("/news"), "/")
-  })
-
-  it("missing stories, discussions and users return 404", async () => {
-    for (let path of ["/item/999", "/item/51039008abc", "/item/999/comments", "/user/missing"]) {
-      assert.equal((await request(path)).status, 404, path)
-    }
   })
 })

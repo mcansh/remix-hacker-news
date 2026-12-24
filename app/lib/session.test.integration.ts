@@ -5,7 +5,7 @@ import { createRouter } from "remix/router"
 import { createCookieSessionStorage } from "remix/session-storage/cookie"
 import { after, before, describe, it } from "remix/test"
 
-import { secrets, createWorker } from "./worker.ts"
+import { secrets, createWorker } from "../../test/worker.ts"
 
 const [current, previous] = secrets
 const first = 51039008

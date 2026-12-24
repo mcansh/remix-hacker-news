@@ -35,9 +35,12 @@ The test command builds the Worker and client assets. Use `pnpm build` to rebuil
 Run `pnpm exec playwright install chromium` once after installing dependencies.
 Run `pnpm test` to build once and run all suites.
 
-- `pnpm test:unit` runs application unit tests with Remix and the Oxlint rule tests with Node.
+- `pnpm test:unit` runs application unit and direct router tests with Remix and the Oxlint rule tests with Node.
 - `pnpm test:oxlint` runs only the Oxlint rule tests.
+- `pnpm test:browser` renders components in Chromium without building the Worker.
 - `pnpm test:integration` builds the app and tests routes and signed sessions over HTTP in Miniflare.
 - `pnpm test:e2e` builds the app and runs the Chromium journeys against Miniflare.
 
 The Worker tests use test-only session secrets and intercept outbound Hacker News requests with local fixtures. They require neither a deployed Worker nor a live Hacker News connection.
+
+Application tests live beside the modules they exercise. Shared fixtures and helpers live in `test/`.
