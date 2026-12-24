@@ -7,7 +7,7 @@ import { createAppRouter } from "./router.ts"
 export default createAppRouter({
   assets,
   document: documentAssets,
-  sessionSecrets: parseEnv(env).SESSION_SECRETS,
+  sessionSecrets: parseEnv(env).SESSION_SECRET,
 })
 
 if (import.meta.hot) {

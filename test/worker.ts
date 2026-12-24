@@ -14,8 +14,8 @@ export function createWorker() {
   let output = resolve(".cloudflare/output/v0/workers/default")
   let bundle = resolve(output, "bundle")
   let config = JSON.parse(readFileSync(resolve(output, "worker.config.json"), "utf8"))
-  if (config.env.SESSION_SECRETS?.type !== "secret")
-    throw new Error("Expected a SESSION_SECRETS secret binding")
+  if (config.env.SESSION_SECRET?.type !== "secret")
+    throw new Error("Expected a SESSION_SECRET secret binding")
   let modules = Object.fromEntries(
     readdirSync(bundle)
       .filter((name) => name.endsWith(".js"))
@@ -33,7 +33,7 @@ export function createWorker() {
           compatibilityDate: config.compatibilityDate,
           compatibilityFlags: config.compatibilityFlags,
           manifest: { mainModule: config.manifest.mainModule, modules },
-          env: { SESSION_SECRETS: { type: "text", value: secrets.join(",") } },
+          env: { SESSION_SECRET: { type: "text", value: secrets.join(",") } },
           assets: { directory: resolve(output, "assets"), hasUserWorker: true },
         },
         dev: {

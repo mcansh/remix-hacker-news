@@ -7,7 +7,7 @@ export default defineConfig({
     compatibilityDate: "2026-10-19",
     compatibilityFlags: ["nodejs_compat"],
     env: {
-      SESSION_SECRETS: bindings.secret(),
+      SESSION_SECRET: bindings.secret(),
     },
   },
 })

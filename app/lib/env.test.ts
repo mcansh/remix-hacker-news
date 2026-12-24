@@ -8,8 +8,8 @@ describe("session secrets", () => {
   let previous = "b".repeat(32)
 
   it("trims each secret and preserves signing order", () => {
-    let env = parseEnv({ SESSION_SECRETS: ` ${current} , ${previous} ` })
-    assert.deepEqual(env.SESSION_SECRETS, [current, previous])
+    let env = parseEnv({ SESSION_SECRET: ` ${current} , ${previous} ` })
+    assert.deepEqual(env.SESSION_SECRET, [current, previous])
   })
 
   it("rejects a missing binding", () => {
@@ -17,10 +17,8 @@ describe("session secrets", () => {
   })
 
   it("requires at least 32 characters per secret after trimming", () => {
-    assert.deepEqual(parseEnv({ SESSION_SECRETS: current }).SESSION_SECRETS, [current])
-    assert
-      .expect(() => parseEnv({ SESSION_SECRETS: `${current}, ${previous.slice(1)} ` }))
-      .toThrow()
-    assert.expect(() => parseEnv({ SESSION_SECRETS: `${current},` })).toThrow()
+    assert.deepEqual(parseEnv({ SESSION_SECRET: current }).SESSION_SECRET, [current])
+    assert.expect(() => parseEnv({ SESSION_SECRET: `${current}, ${previous.slice(1)} ` })).toThrow()
+    assert.expect(() => parseEnv({ SESSION_SECRET: `${current},` })).toThrow()
   })
 })
