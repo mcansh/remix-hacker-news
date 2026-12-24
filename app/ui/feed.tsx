@@ -59,7 +59,7 @@ export function Feed(handle: Handle<Props>) {
                       hide
                     </button>
                   </form>
-                  {story.descendants ? (
+                  {story.descendants != null ? (
                     <>
                       {" | "}
                       <a className="hover:underline" href={routes.item.href({ id: story.id })}>

@@ -1,7 +1,7 @@
 import { createController } from "remix/router"
 
 import { api } from "../../lib/api.ts"
-import { hideAction } from "../../lib/session.ts"
+import { getHiddenPostIdsFromSession, hideAction } from "../../lib/session.ts"
 import { routes } from "../../routes.ts"
 import { Document } from "../../ui/document.tsx"
 import { Feed } from "../../ui/feed.tsx"
@@ -13,7 +13,8 @@ export const newestController = createController(routes.newest, {
     },
 
     async index(context) {
-      let result = await api.get_posts("/newstories.json")
+      let hidden = getHiddenPostIdsFromSession()
+      let result = await api.get_posts("/newstories.json", hidden)
 
       return context.render(
         <Document title="New Links | Remix Hacker News">

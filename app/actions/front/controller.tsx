@@ -9,7 +9,7 @@ import { Feed } from "../../ui/feed.tsx"
 export const frontController = createController(routes.front, {
   actions: {
     action() {
-      return hideAction(routes.ask.index.href())
+      return hideAction(routes.front.index.href())
     },
 
     async index(context) {
