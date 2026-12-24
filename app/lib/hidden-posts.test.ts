@@ -24,4 +24,20 @@ describe("addHiddenPost", () => {
     let hidden = ids.slice(0, 250)
     assert.deepEqual(addHiddenPost(hidden, ids[0]), ids.slice(0, 250))
   })
+
+  it("keeps the longest ordered suffix that fits both limits after every hide", () => {
+    let hidden: number[] = []
+    for (let index = 0; index < 600; index++) {
+      let id = index >= 250 && index % 2 === 0 ? Number.MAX_SAFE_INTEGER - index : 51039008 + index
+      let candidates = [...hidden, id]
+      hidden = addHiddenPost(hidden, id)
+      assert.deepEqual(hidden, candidates.slice(-hidden.length))
+      assert.ok(hidden.length <= 250)
+      assert.ok(JSON.stringify(hidden).length <= 2500)
+      if (hidden.length < candidates.length && hidden.length < 250) {
+        assert.ok(JSON.stringify(candidates.slice(-hidden.length - 1)).length > 2500)
+      }
+      assert.deepEqual(addHiddenPost(hidden, hidden[index % hidden.length]), hidden)
+    }
+  })
 })

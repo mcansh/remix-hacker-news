@@ -87,15 +87,23 @@ describe("signed session cookies", () => {
     assert.expect(html).toMatch(/Story 3\b/)
   })
 
-  it("evicts only the oldest ID and stays under 4096 bytes at capacity", async () => {
-    let otherIds = Array.from({ length: 248 }, (_, index) => 61039008 + index)
-    let full = await seedSession([first, first + 1, ...otherIds])
-    let response = await hide(String(first + 2), full)
-    let html = await feed(sessionHeader(response))
-    assert.expect(html).toMatch(/Story 1\b/)
-    assert.expect(html).not.toMatch(/Story [23]\b/)
-    let header = response.headers.get("Set-Cookie")
-    assert.ok(header)
-    assert.expect(Buffer.byteLength(header)).toBeLessThan(4096)
+  it("evicts only the oldest ID and stays under 4096 bytes for mixed ID widths", async () => {
+    for (let longCount of [0, 50, 100, 145]) {
+      let wide = Array.from({ length: longCount }, (_, i) => Number.MAX_SAFE_INTEGER - i)
+      let hidden = [first, first + 1, ...wide]
+      while (hidden.length < 250) {
+        let next = [...hidden, 61039008 + hidden.length]
+        if (JSON.stringify(next).length > 2500) break
+        hidden = next
+      }
+
+      let response = await hide(String(first + 2), await seedSession(hidden))
+      let header = response.headers.get("Set-Cookie")
+      assert.ok(header)
+      assert.ok(Buffer.byteLength(header) < 4096)
+      let html = await feed(sessionHeader(response))
+      assert.match(html, /Story 1\b/)
+      assert.doesNotMatch(html, /Story [23]\b/)
+    }
   })
 })
