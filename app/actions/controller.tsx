@@ -74,24 +74,24 @@ export const controller = createController(routes, {
     },
 
     async user(context) {
-      let result = await api.get_user(context.params.username)
-      if (!result) return new Response("User not found", { status: 404, statusText: "Not Found" })
+      let user = await api.get_user(context.params.username)
+      if (!user) return new Response("User not found", { status: 404, statusText: "Not Found" })
       return context.render(
-        <Document title={`${result.user.id} | Remix Hacker News`}>
+        <Document title={`${user.id} | Remix Hacker News`}>
           <div>
-            <div>user: {result.user.id}</div>
+            <div>user: {user.id}</div>
             <div>
               created:{" "}
-              {new Date(result.user.created * 1000).toLocaleDateString("en-US", {
+              {new Date(user.created * 1000).toLocaleDateString("en-US", {
                 month: "long",
                 day: "2-digit",
                 year: "numeric",
               })}
             </div>
-            <div>karma: {result.user.karma}</div>
+            <div>karma: {user.karma}</div>
             <div>
               <p>about:</p>
-              {result.user.about ? <div innerHTML={unsafeHTML(result.user.about)} /> : null}
+              {user.about ? <div innerHTML={unsafeHTML(user.about)} /> : null}
             </div>
           </div>
         </Document>,

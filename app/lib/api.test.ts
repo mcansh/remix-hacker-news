@@ -44,20 +44,16 @@ describe("Hacker News API", () => {
     assert.equal(feed.has_more, false)
   })
 
-  it("defaults missing user submissions to an empty list", async (t) => {
-    t.mock.method(globalThis, "fetch", async () =>
-      Response.json({ id: "new", created: 1680191382, karma: 1 }),
-    )
-    let result = await api.get_user("new")
-    assert.deepEqual(result?.user.submitted, [])
-  })
-
-  it("preserves submitted IDs for existing users", async (t) => {
-    t.mock.method(globalThis, "fetch", async () =>
-      Response.json({ id: "dang", created: 1187454947, karma: 45047, submitted: [1, 2, 3] }),
-    )
-    let result = await api.get_user("dang")
-    assert.deepEqual(result?.user.submitted, [1, 2, 3])
+  it("caches only profile fields and requests compact JSON", async (t) => {
+    let profile = { id: "dang", created: 1187454947, karma: 45047, about: "hello" }
+    let requests: string[] = []
+    t.mock.method(globalThis, "fetch", async (url: URL) => {
+      requests.push(url.href)
+      return Response.json({ ...profile, submitted: [1, 2, 3] })
+    })
+    assert.deepEqual(await api.get_user("dang"), profile)
+    assert.deepEqual(await api.get_user("dang"), profile)
+    assert.deepEqual(requests, ["https://hacker-news.firebaseio.com/v0/user/dang.json"])
   })
 
   it("returns null for missing stories and users", async (t) => {

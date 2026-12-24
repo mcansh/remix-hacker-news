@@ -1,4 +1,3 @@
-import { throwIfHttpError } from "fetch-extras"
 import * as s from "remix/data-schema"
 import timeago from "time-ago"
 
@@ -23,7 +22,6 @@ const UserSchema = s.object({
   created: s.number(),
   karma: s.number(),
   about: s.optional(s.string()),
-  submitted: s.defaulted(s.optional(s.array(itemId)), []),
 })
 
 const CommentSchema = s.object({
@@ -72,14 +70,8 @@ class Api {
   }
 
   async get_user(username: string) {
-    let url = this.#get_url(`/user/${username}.json`)
-    url.searchParams.set("print", "pretty")
-    let response = await throwIfHttpError(fetch(url))
-
-    let data = await response.json()
-    if (data === null) return null
-    let user = s.parse(UserSchema, data)
-    return { user, posts: [] }
+    let url = this.#get_url(`/user/${encodeURIComponent(username)}.json`)
+    return cachedFetch(url, s.nullable(UserSchema))
   }
 
   async get_posts(
