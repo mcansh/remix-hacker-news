@@ -54,7 +54,7 @@ describe("feed sessions in the Worker", () => {
   it("returns to Ask and hides the story only in the submitting session", () =>
     checkSessionIsolation("/ask"))
   it("returns to Past and hides the story only in the submitting session", () =>
-    checkSessionIsolation("/front"))
+    checkSessionIsolation("/front?day=2024-02-29"))
   it("returns to Jobs and hides the story only in the submitting session", () =>
     checkSessionIsolation("/jobs"))
   it("returns to Newest and hides the story only in the submitting session", () =>

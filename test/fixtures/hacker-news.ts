@@ -1,10 +1,21 @@
 const ids = Array.from({ length: 31 }, (_, i) => 51039008 + i)
-const feeds = new Set(
-  ["top", "ask", "front", "job", "new", "show"].map((name) => `/v0/${name}stories.json`),
-)
+const feeds = new Set(["top", "ask", "job", "new", "show"].map((name) => `/v0/${name}stories.json`))
 const time = 1700000000
 
 export function hackerNews(url: URL) {
+  if (url.origin === "https://hn.algolia.com" && url.pathname === "/api/v1/search") {
+    let page = Number(url.searchParams.get("page"))
+    let hits = ids.map((id, index) => ({
+      objectID: String(id),
+      author: "ada",
+      created_at_i: time,
+      title: `Story ${index + 1}`,
+      url: index === 0 ? null : `https://example.org/stories/${id}`,
+      points: 10,
+      num_comments: 0,
+    }))
+    return { hits: hits.slice(page * 30, (page + 1) * 30), nbPages: 2 }
+  }
   if (url.origin !== "https://hacker-news.firebaseio.com")
     throw new Error(`Unexpected request: ${url}`)
   if (feeds.has(url.pathname)) return ids

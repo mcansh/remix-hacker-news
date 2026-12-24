@@ -1,50 +1,8 @@
-import type { Cache, CacheEntry } from "@epic-web/cachified"
-import { cachified, totalTtl } from "@epic-web/cachified"
 import { throwIfHttpError } from "fetch-extras"
-import { LRUCache } from "lru-cache"
 import * as s from "remix/data-schema"
 import timeago from "time-ago"
 
-/* lru cache is not part of this package but a simple non-persistent cache */
-const lruInstance = new LRUCache<string, CacheEntry>({ max: 1000 })
-
-const lru: Cache = {
-  set(key, value) {
-    let ttl = totalTtl(value?.metadata)
-    return lruInstance.set(key, value, {
-      ttl: ttl === Infinity ? undefined : ttl,
-      start: value?.metadata?.createdTime,
-    })
-  },
-  get(key) {
-    return lruInstance.get(key)
-  },
-  delete(key) {
-    return lruInstance.delete(key)
-  },
-}
-
-function getUrl(url: string | URL | Request): string {
-  if (url instanceof URL) return url.href
-  if (url instanceof Request) return url.url
-  return url
-}
-
-function cachedFetch<T>(url: string | URL | Request, schema: s.Schema<unknown, T>) {
-  let key = getUrl(url)
-  return cachified({
-    key,
-    cache: lru,
-    async getFreshValue() {
-      console.log(`Fetching fresh value for ${key}`)
-      let response = await throwIfHttpError(fetch(url))
-      let data = await response.json()
-      return s.parse(schema, data)
-    },
-    ttl: 120_000 /* Two minutes */,
-    staleWhileRevalidate: 300_000 /* Five minutes */,
-  })
-}
+import { cachedFetch } from "./cached-fetch.ts"
 
 const PostSchema = s.object({
   by: s.string(),
@@ -90,15 +48,14 @@ export type Comment = CommentNoKids & {
   relative_date: string
 }
 
-type Endpoint =
+type FeedEndpoint =
   | "/askstories.json"
   | "/topstories.json"
   | "/jobstories.json"
   | "/newstories.json"
   | "/showstories.json"
-  | `/user/${string}.json`
-  | `/item/${number}.json`
-  | (`/${string}.json` & {})
+
+type Endpoint = FeedEndpoint | `/user/${string}.json` | `/item/${number}.json`
 
 class Api {
   #base_url = "https://hacker-news.firebaseio.com"
@@ -125,7 +82,7 @@ class Api {
   }
 
   async get_posts(
-    endpoint: Endpoint,
+    endpoint: FeedEndpoint,
     hidden: Array<number> = [],
     page: number = 1,
     options: { cumulative?: boolean } = {},
