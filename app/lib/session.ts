@@ -6,8 +6,10 @@ import { getContext } from "remix/middleware/async-context"
 import { redirect } from "remix/response/redirect"
 import { createCookieSessionStorage } from "remix/session-storage/cookie"
 
+import { env } from "./env.ts"
+
 export const sessionCookie = createCookie("__session", {
-  secrets: import.meta.env.SESSION_SECRETS,
+  secrets: env.SESSION_SECRETS,
   secure: true,
   sameSite: "lax",
   httpOnly: true,

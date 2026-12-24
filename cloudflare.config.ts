@@ -1,4 +1,4 @@
-import { defineConfig } from "cf/config"
+import { bindings, defineConfig } from "cf/config"
 
 export default defineConfig({
   worker: {
@@ -6,5 +6,8 @@ export default defineConfig({
     entrypoint: "app/entry.server.ts",
     compatibilityDate: "2026-10-19",
     compatibilityFlags: ["nodejs_compat"],
+    env: {
+      SESSION_SECRETS: bindings.secret(),
+    },
   },
 })
