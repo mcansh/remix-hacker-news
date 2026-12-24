@@ -11,7 +11,7 @@ export const secrets = [
 ]
 
 export function createWorker() {
-  let output = resolve(".cloudflare/output/v0/workers/default")
+  let output = resolve(".cloudflare/output/v1/workers/default")
   let bundle = resolve(output, "bundle")
   let config = JSON.parse(readFileSync(resolve(output, "worker.config.json"), "utf8"))
   if (config.env.SESSION_SECRET?.type !== "secret")
