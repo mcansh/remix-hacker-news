@@ -1,7 +1,6 @@
-import assert from "node:assert/strict"
-import { describe, it } from "node:test"
-
+import assert from "remix/assert"
 import { ValidationError } from "remix/data-schema"
+import { describe, it } from "remix/test"
 
 import { hackerNews } from "../../test/fixtures/hacker-news.ts"
 import { api } from "./api.ts"

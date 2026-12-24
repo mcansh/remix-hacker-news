@@ -35,7 +35,8 @@ The test command builds the Worker and client assets. Use `pnpm build` to rebuil
 Run `pnpm exec playwright install chromium` once after installing dependencies.
 Run `pnpm test` to build once and run all suites.
 
-- `pnpm test:unit` runs the application and Oxlint rule tests in Node.
+- `pnpm test:unit` runs application unit tests with Remix and the Oxlint rule tests with Node.
+- `pnpm test:oxlint` runs only the Oxlint rule tests.
 - `pnpm test:integration` builds the app and tests routes and signed sessions over HTTP in Miniflare.
 - `pnpm test:e2e` builds the app and runs the Chromium journeys against Miniflare.
 
