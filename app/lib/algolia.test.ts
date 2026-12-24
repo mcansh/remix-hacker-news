@@ -71,6 +71,11 @@ describe("Algolia Past feed", () => {
     assert.equal(original[29].id, 30)
   })
 
+  it("rejects invalid page counts", async (t) => {
+    t.mock.method(globalThis, "fetch", async () => Response.json({ hits: [], nbPages: -1 }))
+    await assert.rejects(getPastStories("2025-01-04", []), ValidationError)
+  })
+
   it("rejects invalid story IDs before creating item links", async (t) => {
     t.mock.method(globalThis, "fetch", async () =>
       Response.json({ hits: [{ ...story(1), objectID: "1abc" }], nbPages: 1 }),

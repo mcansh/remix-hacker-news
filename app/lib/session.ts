@@ -1,12 +1,12 @@
 import { createCookie } from "remix/cookie"
 import * as s from "remix/data-schema"
-import * as c from "remix/data-schema/coerce"
 import * as f from "remix/data-schema/form-data"
 import { getContext } from "remix/middleware/async-context"
 import { redirect } from "remix/response/redirect"
 import { createCookieSessionStorage } from "remix/session-storage/cookie"
 
 import { addHiddenPost } from "./hidden-posts.ts"
+import { itemId, itemIdText } from "./item-id.ts"
 
 export function createSessionCookie(secrets: string[]) {
   return createCookie("__session", {
@@ -23,20 +23,16 @@ export const sessionStorage = createCookieSessionStorage()
 
 const HIDE_POST_SCHEMA = f.object({
   intent: f.field(s.literal("hide")),
-  id: f.field(c.number()),
+  id: f.field(itemIdText),
 })
 
-export const HIDDEN_POSTS_SCHEMA = s.defaulted(s.optional(s.array(s.number())), [])
+const HIDDEN_POSTS_SCHEMA = s.array(itemId)
 
 export function getHiddenPostIdsFromSession(): Array<number> {
   let context = getContext()
 
-  let hidden = context.session.get("hidden") || []
-  let validatedHidden = s.parseSafe(HIDDEN_POSTS_SCHEMA, hidden)
-
-  if (validatedHidden.success === false) return []
-
-  return validatedHidden.value ?? []
+  let result = s.parseSafe(HIDDEN_POSTS_SCHEMA, context.session.get("hidden"))
+  return result.success ? result.value : []
 }
 
 export function hideAction(returnTo: string) {
@@ -51,16 +47,7 @@ export function hideAction(returnTo: string) {
     return redirect(returnTo)
   }
 
-  switch (result.value.intent) {
-    case "hide": {
-      let hidden = addHiddenPost(getHiddenPostIdsFromSession(), result.value.id)
-      context.session.set("hidden", hidden)
-      return redirect(returnTo)
-    }
-
-    default: {
-      console.error("Invalid intent", result.value.intent)
-      return redirect(returnTo)
-    }
-  }
+  let hidden = addHiddenPost(getHiddenPostIdsFromSession(), result.value.id)
+  context.session.set("hidden", hidden)
+  return redirect(returnTo)
 }

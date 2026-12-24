@@ -3,14 +3,12 @@ import timeago from "time-ago"
 
 import type { Feed } from "./api.ts"
 import { cachedFetch } from "./cached-fetch.ts"
+import { itemIdText } from "./item-id.ts"
 
 const PAGE_SIZE = 30
 
 const StorySchema = s.object({
-  objectID: s
-    .string()
-    .refine((id) => /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)), "Invalid story ID")
-    .transform(Number),
+  objectID: itemIdText,
   author: s.string(),
   title: s.string(),
   created_at_i: s.number(),
@@ -21,7 +19,9 @@ const StorySchema = s.object({
 
 const SearchSchema = s.object({
   hits: s.array(StorySchema),
-  nbPages: s.number(),
+  nbPages: s
+    .number()
+    .refine((value) => Number.isSafeInteger(value) && value >= 0, "Invalid page count"),
 })
 
 function storyUrl(value: string | null | undefined) {

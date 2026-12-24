@@ -64,9 +64,12 @@ describe("signed session cookies", () => {
     assert.expect(await feed(cookie + "x")).toMatch(/Story 1\b/)
   })
 
-  it("leaves the cookie untouched for an invalid hide", async () => {
-    let response = await hide("invalid", await seedSession([first]))
-    assert.equal(response.headers.get("Set-Cookie"), null)
+  it("leaves the cookie untouched for invalid story IDs", async () => {
+    let cookie = await seedSession([first])
+    for (let id of ["", "invalid", "0", "-1", "1.5", "1e3", "0x10", "9007199254740993"]) {
+      let response = await hide(id, cookie)
+      assert.equal(response.headers.get("Set-Cookie"), null, id)
+    }
   })
 
   it("ignores an expired cookie even when its signature is valid", async () => {

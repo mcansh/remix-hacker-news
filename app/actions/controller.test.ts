@@ -17,11 +17,19 @@ describe("Root controller", () => {
     let router = createRouter(t)
     assertRedirect(await router.fetch(testUrl("/news?id=51039008")), "/item/51039008")
     assertRedirect(await router.fetch(testUrl("/news")), "/")
+    assertRedirect(await router.fetch(testUrl("/news?id=1e3")), "/")
   })
 
   it("returns 404 for missing stories and discussions", async (t) => {
     let router = createRouter(t)
-    for (let path of ["/item/999", "/item/51039008abc", "/item/999/comments"]) {
+    for (let path of [
+      "/item/999",
+      "/item/51039008abc",
+      "/item/999/comments",
+      "/item/0",
+      "/item/1e3",
+      "/item/0x10/comments",
+    ]) {
       assert.equal((await router.fetch(testUrl(path))).status, 404)
     }
   })

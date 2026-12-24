@@ -1,18 +1,19 @@
 import type { Handle } from "remix/component"
 import { Frame, unsafeHTML } from "remix/component"
+import { parseSafe } from "remix/data-schema"
 import { redirect } from "remix/response/redirect"
 import { createController } from "remix/router"
 
 import type { Comment } from "../lib/api.ts"
 import { api } from "../lib/api.ts"
+import { itemIdText } from "../lib/item-id.ts"
 import { routes } from "../routes.ts"
 import { Document } from "../ui/document.tsx"
 import { Feed } from "../ui/feed.tsx"
 
 function getStory(param: string) {
-  let id = Number(param)
-  if (!Number.isSafeInteger(id) || id <= 0) return null
-  return api.get_post(id)
+  let id = parseSafe(itemIdText, param)
+  return id.success ? api.get_post(id.value) : null
 }
 
 export const controller = createController(routes, {
@@ -59,8 +60,8 @@ export const controller = createController(routes, {
     },
 
     async news(context) {
-      let id = context.url.searchParams.get("id")
-      if (id) return redirect(routes.item.href({ id }))
+      let id = parseSafe(itemIdText, context.url.searchParams.get("id"))
+      if (id.success) return redirect(routes.item.href({ id: id.value }))
       return redirect(routes.home.index.href())
     },
 

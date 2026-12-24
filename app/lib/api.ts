@@ -3,12 +3,13 @@ import * as s from "remix/data-schema"
 import timeago from "time-ago"
 
 import { cachedFetch } from "./cached-fetch.ts"
+import { itemId } from "./item-id.ts"
 
 const PostSchema = s.object({
   by: s.string(),
   descendants: s.optional(s.number()),
-  id: s.number(),
-  kids: s.optional(s.array(s.number())),
+  id: itemId,
+  kids: s.optional(s.array(itemId)),
   score: s.number(),
   time: s.number(),
   title: s.string(),
@@ -22,14 +23,14 @@ const UserSchema = s.object({
   created: s.number(),
   karma: s.number(),
   about: s.optional(s.string()),
-  submitted: s.defaulted(s.optional(s.array(s.number())), []),
+  submitted: s.defaulted(s.optional(s.array(itemId)), []),
 })
 
 const CommentSchema = s.object({
   by: s.optional(s.string()),
-  id: s.number(),
-  kids: s.optional(s.array(s.number())),
-  parent: s.number(),
+  id: itemId,
+  kids: s.optional(s.array(itemId)),
+  parent: itemId,
   text: s.optional(s.string()),
   time: s.number(),
   type: s.literal("comment"),
@@ -48,7 +49,7 @@ export type Comment = CommentNoKids & {
   relative_date: string
 }
 
-type FeedEndpoint =
+export type FeedEndpoint =
   | "/askstories.json"
   | "/topstories.json"
   | "/jobstories.json"
@@ -91,7 +92,7 @@ class Api {
     has_more: boolean
   }> {
     let url = this.#get_url(endpoint)
-    let ids = await cachedFetch(url, s.array(s.number()))
+    let ids = await cachedFetch(url, s.array(itemId))
 
     let perPage = 30
     let start = options.cumulative ? 0 : (page - 1) * perPage
