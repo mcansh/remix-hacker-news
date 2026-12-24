@@ -1,8 +1,7 @@
 import { getContext } from "remix/middleware/async-context"
 
+import { getHiddenPostIdsFromSession } from "../lib/session.ts"
 import { routes } from "../routes.ts"
-
-const linkClass = "px-1 min-[375px]:px-2.5 aria-[current='page']:text-white"
 
 const links = [
   { to: routes.newest.index.href(), text: "new" },
@@ -15,6 +14,10 @@ const links = [
 
 export function Header() {
   let context = getContext()
+  let hiddenPosts = getHiddenPostIdsFromSession().length
+  let linkClass = hiddenPosts
+    ? "px-0.5 min-[360px]:px-1 min-[448px]:px-2.5 aria-[current='page']:text-white"
+    : "px-1 min-[375px]:px-2.5 aria-[current='page']:text-white"
 
   function isActivePage(href: string) {
     return context.url.pathname === href
@@ -29,8 +32,8 @@ export function Header() {
         <img height={20} width={20} src="/favicon.svg" alt="remix logo" />
         <h1 className="ml-1 font-bold">Hacker News</h1>
       </a>
-      <nav className="flex w-full justify-between">
-        <ul className="flex items-center divide-x">
+      <nav className="flex w-full min-w-0 justify-between">
+        <ul className="flex min-w-0 flex-wrap items-center gap-y-1 divide-x whitespace-nowrap">
           {links.map((link) => (
             <li key={link.to}>
               <a
@@ -42,6 +45,18 @@ export function Header() {
               </a>
             </li>
           ))}
+
+          {hiddenPosts > 0 ? (
+            <li>
+              <a
+                aria-current={isActivePage(routes.hidden.index.href()) ? "page" : undefined}
+                class={linkClass}
+                href={routes.hidden.index.href()}
+              >
+                hidden <span class="text-[10px]">({hiddenPosts})</span>
+              </a>
+            </li>
+          ) : null}
         </ul>
         <div>
           <a

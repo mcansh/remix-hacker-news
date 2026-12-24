@@ -1,7 +1,7 @@
 import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
-import { addHiddenPost } from "./hidden-posts.ts"
+import { addHiddenPost, removeHiddenPost } from "./hidden-posts.ts"
 
 describe("addHiddenPost", () => {
   let ids = Array.from({ length: 252 }, (_, index) => 51039008 + index)
@@ -39,5 +39,24 @@ describe("addHiddenPost", () => {
       }
       assert.deepEqual(addHiddenPost(hidden, hidden[index % hidden.length]), hidden)
     }
+  })
+})
+
+describe("removeHiddenPost", () => {
+  it("removes the selected ID without reordering the others or mutating the input", () => {
+    let hidden = [30, 10, 20]
+    assert.deepEqual(removeHiddenPost(hidden, 10), [30, 20])
+    assert.deepEqual(hidden, [30, 10, 20])
+  })
+
+  it("removes every occurrence and leaves the result unchanged on repeat", () => {
+    let hidden = removeHiddenPost([10, 20, 10], 10)
+    assert.deepEqual(hidden, [20])
+    assert.deepEqual(removeHiddenPost(hidden, 10), [20])
+  })
+
+  it("returns an empty list after removing the last post or starting empty", () => {
+    assert.deepEqual(removeHiddenPost([10], 10), [])
+    assert.deepEqual(removeHiddenPost([], 10), [])
   })
 })

@@ -12,3 +12,7 @@ export function addHiddenPost(ids: Array<number>, id: number): Array<number> {
   }
   return hidden.slice(first)
 }
+
+export function removeHiddenPost(ids: Array<number>, id: number): Array<number> {
+  return ids.filter((hiddenId) => hiddenId !== id)
+}

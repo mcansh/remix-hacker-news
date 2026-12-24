@@ -13,4 +13,5 @@ export const routes = route({
   front: form("/front"),
   submit: "/submit",
   login: "/login",
+  hidden: form("/hidden"),
 })

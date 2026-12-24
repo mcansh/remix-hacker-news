@@ -3,13 +3,15 @@ import type { Handle } from "remix/component"
 import type { Feed } from "../lib/api.ts"
 import { routes } from "../routes.ts"
 
-type Props =
-  | { hasMore?: never; page?: never; stories: Feed }
-  | { hasMore: boolean; page: number; stories: Feed }
+type Props = { stories: Feed; hidden?: boolean } & (
+  | { hasMore?: never; page?: never }
+  | { hasMore: boolean; page: number }
+)
 
 export function Feed(handle: Handle<Props>) {
   return () => {
-    let { hasMore, page, stories } = handle.props
+    let { hasMore, page, stories, hidden } = handle.props
+    let intent = hidden ? "unhide" : "hide"
     return (
       <div className="my-2.5 space-y-2.5 px-2.5 py-1">
         {stories.map((story) => {
@@ -53,10 +55,10 @@ export function Feed(handle: Handle<Props>) {
                     <button
                       className="text-neutral-400 hover:underline"
                       name="intent"
-                      value="hide"
+                      value={intent}
                       type="submit"
                     >
-                      hide
+                      {intent}
                     </button>
                   </form>
                   {story.descendants != null ? (

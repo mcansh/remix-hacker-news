@@ -48,10 +48,8 @@ describe("Feed", () => {
     assert.expect(container.textContent).not.toMatch(/discuss|comment/)
   })
 
-  it("submits the selected story ID and hide intent", async (t) => {
-    let { container, act, cleanup } = render(<Feed stories={stories} />)
-    t.after(cleanup)
-    let form = container.querySelectorAll("form")[1]
+  async function submitStory(feed: ReturnType<typeof render>, index: number) {
+    let form = feed.container.querySelectorAll("form")[index]
     let button = form.querySelector("button")
     assert.ok(button)
     let submissions: FormData[] = []
@@ -59,10 +57,23 @@ describe("Feed", () => {
       event.preventDefault()
       submissions.push(new FormData(form, event.submitter))
     })
-    await act(() => button.click())
+    await feed.act(() => button.click())
     assert.equal(form.method, "post")
     assert.equal(submissions.length, 1)
-    assert.deepEqual(Object.fromEntries(submissions[0]), { id: "53", intent: "hide" })
+    return Object.fromEntries(submissions[0])
+  }
+
+  it("submits the selected story ID and hide intent", async (t) => {
+    let feed = render(<Feed stories={stories} />)
+    t.after(feed.cleanup)
+    assert.deepEqual(await submitStory(feed, 1), { id: "53", intent: "hide" })
+  })
+
+  it("labels and submits unhide for a hidden feed", async (t) => {
+    let feed = render(<Feed stories={stories} hidden />)
+    t.after(feed.cleanup)
+    assert.equal(feed.$("button")?.textContent, "unhide")
+    assert.deepEqual(await submitStory(feed, 0), { id: "42", intent: "unhide" })
   })
 
   it("links to the next page only when more stories are available", (t) => {
