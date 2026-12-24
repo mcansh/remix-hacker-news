@@ -21,6 +21,7 @@ export function Document(handle: Handle<DocumentProps>) {
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>{title}</title>
 
+          <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
           <link href={stylesheetHref} rel="stylesheet" />
           {stylesheets.map((href) => (
             <link key={href} href={href} rel="stylesheet" />
