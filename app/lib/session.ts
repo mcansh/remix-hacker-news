@@ -7,6 +7,7 @@ import { redirect } from "remix/response/redirect"
 import { createCookieSessionStorage } from "remix/session-storage/cookie"
 
 import { env } from "./env.ts"
+import { addHiddenPost } from "./hidden-posts.ts"
 
 export const sessionCookie = createCookie("__session", {
   secrets: env.SESSION_SECRETS,
@@ -51,9 +52,8 @@ export function hideAction(returnTo: string) {
 
   switch (result.value.intent) {
     case "hide": {
-      let hidden = new Set(getHiddenPostIdsFromSession())
-      hidden.add(result.value.id)
-      context.session.set("hidden", Array.from(hidden))
+      let hidden = addHiddenPost(getHiddenPostIdsFromSession(), result.value.id)
+      context.session.set("hidden", hidden)
       return redirect(returnTo)
     }
 
