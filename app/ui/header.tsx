@@ -16,10 +16,6 @@ export function Header() {
   let context = getContext()
 
   function isActivePage(href: string) {
-    console.log({
-      pathname: context.url.pathname,
-      href,
-    })
     return context.url.pathname === href
   }
 
