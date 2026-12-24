@@ -1,4 +1,4 @@
-import assert from "remix/assert"
+import * as assert from "remix/assert"
 import { render } from "remix/component/test"
 import { describe, it } from "remix/test"
 
@@ -32,11 +32,11 @@ describe("Feed", () => {
       return links.find((link) => link.textContent === label)?.getAttribute("href")
     }
     assert.equal(href("External story"), "https://example.org/story")
-    assert.match(container.textContent, /\(example\.org\)/)
+    assert.expect(container.textContent).toMatch(/\(example\.org\)/)
     assert.equal(href("Ask HN"), "/item/53")
     assert.equal(href("ada"), "/user/ada")
-    assert.match(container.textContent, /1 point by ada/)
-    assert.match(container.textContent, /2 points by ada/)
+    assert.expect(container.textContent).toMatch(/1 point by ada/)
+    assert.expect(container.textContent).toMatch(/2 points by ada/)
     assert.equal(href("1 comment"), "/item/42")
     assert.equal(href("discuss"), "/item/53")
   })
@@ -44,19 +44,25 @@ describe("Feed", () => {
   it("omits discussion links when the comment count is absent", (t) => {
     let { container, cleanup } = render(<Feed stories={[{ ...story, type: "job" }]} />)
     t.after(cleanup)
-    assert.match(container.textContent, /External story/)
-    assert.doesNotMatch(container.textContent, /discuss|comment/)
+    assert.expect(container.textContent).toMatch(/External story/)
+    assert.expect(container.textContent).not.toMatch(/discuss|comment/)
   })
 
-  it("posts the selected story ID and hide intent", (t) => {
-    let { container, cleanup } = render(<Feed stories={stories} />)
+  it("submits the selected story ID and hide intent", async (t) => {
+    let { container, act, cleanup } = render(<Feed stories={stories} />)
     t.after(cleanup)
     let form = container.querySelectorAll("form")[1]
     let button = form.querySelector("button")
     assert.ok(button)
+    let submissions: FormData[] = []
+    form.addEventListener("submit", (event) => {
+      event.preventDefault()
+      submissions.push(new FormData(form, event.submitter))
+    })
+    await act(() => button.click())
     assert.equal(form.method, "post")
-    assert.equal(button.type, "submit")
-    assert.deepEqual(Object.fromEntries(new FormData(form, button)), { id: "53", intent: "hide" })
+    assert.equal(submissions.length, 1)
+    assert.deepEqual(Object.fromEntries(submissions[0]), { id: "53", intent: "hide" })
   })
 
   it("links to the next page only when more stories are available", (t) => {
@@ -65,6 +71,6 @@ describe("Feed", () => {
     assert.equal(feed.$('a[href="?page=3"]')?.textContent, "More")
     let last = render(<Feed stories={stories} page={3} hasMore={false} />)
     t.after(last.cleanup)
-    assert.doesNotMatch(last.container.textContent, /More/)
+    assert.expect(last.container.textContent).not.toMatch(/More/)
   })
 })
