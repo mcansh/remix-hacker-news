@@ -8,7 +8,6 @@ export async function openFeed(t: TestContext) {
     baseUrl: (await worker.ready).href,
     close: () => worker.dispose(),
   })
-  page.setDefaultTimeout(5000)
   await page.goto("/")
   await page.getByRole("link", { name: "Story 1", exact: true }).waitFor()
   return page

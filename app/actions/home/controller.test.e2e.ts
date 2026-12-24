@@ -1,9 +1,25 @@
-import assert from "remix/assert"
+import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
 import { openFeed } from "../../../test/browser.ts"
 
 describe("Home feed", () => {
+  it("loads the site icon and feed styles from the built Worker", async (t) => {
+    let page = await openFeed(t)
+    let logo = page.getByRole("img", { name: "remix logo" })
+    await logo.evaluate((image: HTMLImageElement) => image.decode())
+    assert.equal(
+      await logo.getAttribute("src"),
+      await page.locator('link[rel="icon"]').getAttribute("href"),
+    )
+    assert.equal(
+      await page.evaluate(() =>
+        Array.from(document.styleSheets).some((sheet) => sheet.href && sheet.cssRules.length > 0),
+      ),
+      true,
+    )
+  })
+
   it("keeps a hidden story out of the feed across reloads", async (t) => {
     let page = await openFeed(t)
     let first = page.getByRole("link", { name: "Story 1", exact: true })

@@ -1,6 +1,9 @@
 {
   "$schema": "./node_modules/remix/schema/remix.json",
   "test": {
-    "files": ["app/**/*.test{,.integration,.browser,.e2e}.{ts,tsx}"]
+    "files": ["app/**/*.test{,.integration,.browser,.e2e}.{ts,tsx}"],
+    "playwright": {
+      "configFile": "./playwright.config.ts"
+    }
   }
 }
