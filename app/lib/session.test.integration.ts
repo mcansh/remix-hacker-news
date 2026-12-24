@@ -16,7 +16,7 @@ function sessionHeader(response: Response) {
   return header.split(";")[0]
 }
 
-async function seedSession(hidden: Array<number>, secret = current, maxAge = 86400) {
+async function seedSession(hidden: Array<number>, secret = current, maxAge = 2_592_000) {
   let cookie = createCookie("__session", { secrets: [secret], maxAge })
   let router = createRouter({ middleware: [session(cookie, createCookieSessionStorage())] })
   router.get("/", (context) => {
@@ -50,6 +50,13 @@ describe("signed session cookies", () => {
     assert.equal(response.status, 200)
     return response.text()
   }
+
+  it("keeps hidden posts for 30 days", async () => {
+    let response = await hide(String(first))
+    let header = response.headers.get("Set-Cookie")
+    assert.ok(header)
+    assert.match(header, /; Max-Age=2592000(?:;|$)/i)
+  })
 
   it("accepts the original cookie and ignores a modified signature", async () => {
     let cookie = sessionHeader(await hide(String(first)))

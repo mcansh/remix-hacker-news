@@ -15,7 +15,7 @@ export function createSessionCookie(secrets: string[]) {
     sameSite: "lax",
     httpOnly: true,
     path: "/",
-    maxAge: 60 * 60 * 24, // 24 hours
+    maxAge: 60 * 60 * 24 * 30, // 30 days
   })
 }
 
