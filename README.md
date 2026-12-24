@@ -44,3 +44,13 @@ Run `pnpm test` to build once and run all suites.
 The Worker tests use test-only session secrets and intercept outbound Hacker News requests with local fixtures. They require neither a deployed Worker nor a live Hacker News connection.
 
 Application tests live beside the modules they exercise. Shared fixtures and helpers live in `test/`.
+
+## Data and sessions
+
+Firebase supplies the live feeds, profiles and discussion threads. Past uses Algolia's
+story ranking for a UTC day. Profiles cache only the fields shown on the page.
+Discussions load ten top-level threads at a time, including their replies, and fetch
+later groups as the reader scrolls.
+
+The signed cookie keeps up to 250 unique hidden IDs for 30 days after the last change.
+When longer IDs would exceed the session's size budget, the app drops the oldest first.

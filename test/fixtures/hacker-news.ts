@@ -26,6 +26,28 @@ export function hackerNews(url: URL) {
   let item = url.pathname.match(/^\/v0\/item\/(\d+)\.json$/)
   if (!item) throw new Error(`Unexpected endpoint: ${url}`)
   let id = Number(item[1])
+  if (id === 800) {
+    return {
+      id,
+      by: "ada",
+      title: "Busy thread",
+      type: "story",
+      score: 20,
+      time,
+      descendants: 21,
+      kids: Array.from({ length: 21 }, (_, i) => 801 + i),
+    }
+  }
+  if (id >= 801 && id <= 821) {
+    return {
+      id,
+      by: "ada",
+      type: "comment",
+      time,
+      parent: 800,
+      text: `<p style="min-height:20rem">Reply ${id - 800}</p>`,
+    }
+  }
   let index = ids.indexOf(id)
   if (index !== -1) {
     return {

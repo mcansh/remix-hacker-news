@@ -2,6 +2,7 @@ import * as assert from "remix/assert"
 import type { TestContext } from "remix/test"
 import { describe, it } from "remix/test"
 
+import { hackerNews } from "../../test/fixtures/hacker-news.ts"
 import { createRouteTestRouter, assertRedirect, testUrl } from "../../test/router.ts"
 import { routes } from "../routes.ts"
 import { controller } from "./controller.tsx"
@@ -61,6 +62,31 @@ describe("Root controller", () => {
     let fragment = await response.text()
     assert.expect(fragment).toMatch(/First comment[\s\S]*Nested reply/)
     assert.expect(fragment).not.toMatch(/<html|<header|Loading Comments/)
+  })
+
+  it("fetches only the first batch of root threads until the next frame is requested", async (t) => {
+    let urls: string[] = []
+    let router = createRouteTestRouter(t, async (url) => {
+      urls.push(url.pathname)
+      return Response.json(hackerNews(url))
+    })
+    router.map(routes, controller)
+    let first = await router.fetch(testUrl("/item/800/comments"))
+    let html = await first.text()
+    assert.match(html, /Reply 10</)
+    assert.doesNotMatch(html, /Reply 11</)
+    assert.equal(urls.length, 11)
+    let next = await router.fetch(testUrl("/item/800/comments?after=810"))
+    assert.match(await next.text(), /Reply 11</)
+    assert.equal(urls.length, 21)
+  })
+
+  it("rejects invalid or unrelated comment cursors", async (t) => {
+    let router = createRouter(t)
+    let malformed = await router.fetch(testUrl("/item/51039008/comments?after=1.5"))
+    let unrelated = await router.fetch(testUrl("/item/51039008/comments?after=999"))
+    assert.equal(malformed.status, 400)
+    assert.equal(unrelated.status, 404)
   })
 
   it("renders the user profile with the configured document assets", async (t) => {

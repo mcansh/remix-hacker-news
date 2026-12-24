@@ -11,6 +11,8 @@ import { routes } from "../routes.ts"
 import { Document } from "../ui/document.tsx"
 import { Feed } from "../ui/feed.tsx"
 
+const THREADS_PER_FRAME = 10
+
 function getStory(param: string) {
   let id = parseSafe(itemIdText, param)
   return id.success ? api.get_post(id.value) : null
@@ -37,11 +39,13 @@ export const controller = createController(routes, {
               <div className="mt-2 text-black" innerHTML={unsafeHTML(story.text)} />
             ) : null}
 
-            <Frame
-              src={routes.comments.href({ id: story.id })}
-              name="comments"
-              fallback={<div className="mt-4">Loading Comments...</div>}
-            />
+            {story.kids?.length ? (
+              <Frame
+                src={routes.comments.href({ id: story.id })}
+                name="comments"
+                fallback={<div className="mt-4">Loading Comments...</div>}
+              />
+            ) : null}
           </div>
         </Document>,
       )
@@ -50,9 +54,32 @@ export const controller = createController(routes, {
     async comments(context) {
       let story = await getStory(context.params.id)
       if (!story) return new Response("Not Found", { status: 404 })
-      let kids = await api.get_comments(story.kids)
-
-      return context.render(<Comments comments={kids} />)
+      let ids = [...new Set(story.kids)]
+      let cursor = context.url.searchParams.get("after")
+      let start = 0
+      if (cursor !== null) {
+        let after = parseSafe(itemIdText, cursor)
+        if (!after.success) return new Response("Invalid comment ID", { status: 400 })
+        start = ids.indexOf(after.value) + 1
+        if (!start) return new Response("Not Found", { status: 404 })
+      }
+      let end = start + THREADS_PER_FRAME
+      let comments = await api.get_comments(ids.slice(start, end))
+      let next =
+        end < ids.length
+          ? routes.comments.href(
+              { id: story.id },
+              { searchParams: { after: String(ids[end - 1]) } },
+            )
+          : null
+      return context.render(
+        <>
+          <Comments comments={comments} />
+          {next ? (
+            <Frame loading="lazy" src={next} fallback={<a href={next}>More comments</a>} />
+          ) : null}
+        </>,
+      )
     },
 
     async login() {

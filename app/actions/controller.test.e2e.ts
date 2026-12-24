@@ -13,6 +13,20 @@ describe("Story and profile navigation", () => {
     assert.equal(await page.getByText("Loading Comments...").count(), 0)
   })
 
+  it("loads the remaining discussion in order as the reader scrolls", async (t) => {
+    let page = await openFeed(t)
+    await page.goto("/item/800")
+    await page.getByText("Reply 10", { exact: true }).waitFor()
+    assert.equal(await page.getByText("Reply 11", { exact: true }).count(), 0)
+    await page.getByText("Reply 10", { exact: true }).scrollIntoViewIfNeeded()
+    await page.getByText("Reply 20", { exact: true }).scrollIntoViewIfNeeded()
+    await page.getByText("Reply 21", { exact: true }).waitFor()
+    assert.deepEqual(
+      await page.getByText(/^Reply \d+$/).allTextContents(),
+      Array.from({ length: 21 }, (_, i) => `Reply ${i + 1}`),
+    )
+  })
+
   it("navigates from a feed to a profile and restores both via browser history", async (t) => {
     let page = await openFeed(t)
     await page.getByRole("link", { name: "ask", exact: true }).click()
