@@ -1,11 +1,16 @@
-import assert from "remix/assert"
-import { it } from "remix/test"
+import * as assert from "remix/assert"
+import { describe, it } from "remix/test"
 
-import { request } from "../../../test/router.ts"
+import { createRouteTestRouter, testUrl } from "../../../test/router.ts"
+import { routes } from "../../routes.ts"
+import { frontController } from "./controller.tsx"
 
-it("returns a 503 page when the past feed is unavailable", async (t) => {
-  t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }))
-  let response = await request("/front")
-  assert.equal(response.status, 503)
-  assert.match(await response.text(), /failed to load front stories/)
+describe("Past controller", () => {
+  it("returns a 503 page when the past feed is unavailable", async (t) => {
+    let router = createRouteTestRouter(t, async () => new Response(null, { status: 503 }))
+    router.map(routes.front, frontController)
+    let response = await router.fetch(testUrl(routes.front.index.href()))
+    assert.equal(response.status, 503)
+    assert.expect(await response.text()).toContain("failed to load front stories")
+  })
 })

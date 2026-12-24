@@ -1,47 +1,32 @@
-import { registerHooks } from "node:module"
+import * as assert from "remix/assert"
+import { createRouter } from "remix/router"
+import type { TestContext } from "remix/test"
 
-import assert from "remix/assert"
-import { after, mock } from "remix/test"
-
+import { createAppMiddleware } from "../app/middleware.ts"
 import { hackerNews } from "./fixtures/hacker-news.ts"
 
-const base = "https://example.test"
-const runtime = new URL("./fixtures/runtime.ts", import.meta.url)
-const assets = new URL("../app/assets.ts", import.meta.url)
-const favicon = new URL("../public/favicon.svg", import.meta.url)
-
-async function loadRouter() {
-  let hooks = registerHooks({
-    resolve(specifier, context, next) {
-      if (specifier === "cloudflare:workers") return next(runtime.href, context)
-      if (specifier.startsWith(".") && context.parentURL) {
-        let url = new URL(specifier, context.parentURL)
-        if (url.href === assets.href || url.href === favicon.href)
-          return next(runtime.href, context)
-      }
-      return next(specifier, context)
+export function createRouteTestRouter(
+  t: TestContext,
+  fetchNews = async (url: URL) => Response.json(hackerNews(url)),
+) {
+  t.mock.method(globalThis, "fetch", fetchNews)
+  let middleware = createAppMiddleware({
+    document: {
+      scriptEntry: { href: "/entry.js", importMap: { imports: {} }, preloads: [] },
+      stylesheets: ["/app.css"],
     },
+    sessionSecrets: ["local-test-session-secret-for-controllers"],
   })
-  try {
-    return (await import("../app/router.ts")).router
-  } finally {
-    hooks.deregister()
-  }
+  return createRouter({ middleware })
 }
 
-const router = await loadRouter()
-const fetchMock = mock.method(globalThis, "fetch", async (url: URL) =>
-  Response.json(hackerNews(url)),
-)
-after(() => fetchMock.mock.restore())
-
-export function request(path: string, options?: RequestInit) {
-  return router.fetch(new Request(new URL(path, base), options))
+export function testUrl(path: string) {
+  return new URL(path, "https://example.test")
 }
 
 export function assertRedirect(response: Response, path: string) {
   assert.equal(response.status, 302)
   let location = response.headers.get("Location")
   assert.ok(location)
-  assert.equal(new URL(location, base).href, new URL(path, base).href)
+  assert.equal(testUrl(location).href, testUrl(path).href)
 }

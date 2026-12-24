@@ -1,4 +1,3 @@
-import { env as workerEnv } from "cloudflare:workers"
 import { createCookie } from "remix/cookie"
 import * as s from "remix/data-schema"
 import * as c from "remix/data-schema/coerce"
@@ -7,17 +6,18 @@ import { getContext } from "remix/middleware/async-context"
 import { redirect } from "remix/response/redirect"
 import { createCookieSessionStorage } from "remix/session-storage/cookie"
 
-import { parseEnv } from "./env.ts"
 import { addHiddenPost } from "./hidden-posts.ts"
 
-export const sessionCookie = createCookie("__session", {
-  secrets: parseEnv(workerEnv).SESSION_SECRETS,
-  secure: true,
-  sameSite: "lax",
-  httpOnly: true,
-  path: "/",
-  maxAge: 60 * 60 * 24, // 24 hours
-})
+export function createSessionCookie(secrets: string[]) {
+  return createCookie("__session", {
+    secrets,
+    secure: true,
+    sameSite: "lax",
+    httpOnly: true,
+    path: "/",
+    maxAge: 60 * 60 * 24, // 24 hours
+  })
+}
 
 export const sessionStorage = createCookieSessionStorage()
 

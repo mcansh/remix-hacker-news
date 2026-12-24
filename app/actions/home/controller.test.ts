@@ -1,32 +1,43 @@
-import assert from "remix/assert"
+import * as assert from "remix/assert"
+import type { TestContext } from "remix/test"
 import { describe, it } from "remix/test"
 
-import { assertRedirect, request } from "../../../test/router.ts"
+import { createRouteTestRouter, assertRedirect, testUrl } from "../../../test/router.ts"
+import { routes } from "../../routes.ts"
+import { homeController } from "./controller.tsx"
+
+function createRouter(t: TestContext) {
+  let router = createRouteTestRouter(t)
+  router.map(routes.home, homeController)
+  return router
+}
 
 describe("Home controller", () => {
-  async function feed(path: string) {
-    let response = await request(path)
-    assert.equal(response.status, 200)
-    return response.text()
-  }
-
-  it("More appends the remaining stories and disappears on the last page", async () => {
-    let first = await feed("/")
-    assert.match(first, /href="\?page=2"[^>]*>More</)
-    assert.doesNotMatch(first, /\bStory 31\b/)
-    let second = await feed("/?page=2")
-    assert.match(second, /\bStory 1\b/)
-    assert.match(second, /\bStory 31\b/)
-    assert.doesNotMatch(second, />More</)
+  it("appends the remaining stories and hides More on the last page", async (t) => {
+    let router = createRouter(t)
+    let first = await router.fetch(testUrl("/"))
+    assert.equal(first.status, 200)
+    let html = await first.text()
+    assert.expect(html).toMatch(/href="\?page=2"[^>]*>More</)
+    assert.expect(html).not.toMatch(/\bStory 31\b/)
+    let second = await router.fetch(testUrl("/?page=2"))
+    assert.equal(second.status, 200)
+    let last = await second.text()
+    assert.expect(last).toMatch(/\bStory 1\b/)
+    assert.expect(last).toContain("Story 31")
+    assert.expect(last).not.toContain(">More<")
   })
 
-  it("stories without comments link to the discussion", async () => {
-    assert.match(await feed("/"), /href="\/item\/51039009"[^>]*>discuss</)
+  it("links stories without comments to the discussion", async (t) => {
+    let router = createRouter(t)
+    let response = await router.fetch(testUrl("/"))
+    assert.expect(await response.text()).toMatch(/href="\/item\/51039009"[^>]*>discuss</)
   })
 
-  it("invalid and first page parameters redirect without losing other parameters", async () => {
+  it("redirects invalid and first pages without losing other parameters", async (t) => {
+    let router = createRouter(t)
     for (let page of ["1", "0", "-1", "1.5", "abc", "Infinity", "999999999999999999"]) {
-      assertRedirect(await request(`/?page=${page}&keep=yes`), "/?keep=yes")
+      assertRedirect(await router.fetch(testUrl(`/?page=${page}&keep=yes`)), "/?keep=yes")
     }
   })
 })

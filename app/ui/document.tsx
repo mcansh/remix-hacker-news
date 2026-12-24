@@ -1,7 +1,8 @@
 import type { Handle, RemixNode } from "remix/component"
 import { ImportMap } from "remix/component/server"
+import { getContext } from "remix/middleware/async-context"
 
-import { scriptEntry, stylesheetHref, stylesheets } from "../assets.ts"
+import { DocumentAssets } from "../middleware/document-assets.ts"
 import { Layout } from "./layout.tsx"
 
 export interface DocumentProps {
@@ -12,6 +13,7 @@ export interface DocumentProps {
 const DEFAULT_TITLE = "Remix Hacker News"
 
 export function Document(handle: Handle<DocumentProps>) {
+  let { scriptEntry, stylesheets } = getContext().get(DocumentAssets)
   return () => {
     let { title = DEFAULT_TITLE, children } = handle.props
     return (
@@ -22,7 +24,6 @@ export function Document(handle: Handle<DocumentProps>) {
           <title>{title}</title>
 
           <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
-          <link href={stylesheetHref} rel="stylesheet" />
           {stylesheets.map((href) => (
             <link key={href} href={href} rel="stylesheet" />
           ))}

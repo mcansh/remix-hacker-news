@@ -1,6 +1,5 @@
 import { getContext } from "remix/middleware/async-context"
 
-import logoUrl from "../../public/favicon.svg"
 import { routes } from "../routes.ts"
 
 const links = [
@@ -25,7 +24,7 @@ export function Header() {
         href={routes.home.index.href()}
         className="mb-2.5 mr-2.5 flex shrink-0 items-center sm:mb-0"
       >
-        <img height={20} width={20} src={logoUrl} alt="remix logo" />
+        <img height={20} width={20} src="/favicon.svg" alt="remix logo" />
         <h1 className="ml-1 font-bold">Hacker News</h1>
       </a>
       <nav className="flex w-full justify-between">
