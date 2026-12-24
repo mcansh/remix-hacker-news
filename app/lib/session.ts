@@ -22,7 +22,18 @@ const HIDE_POST_SCHEMA = f.object({
   id: f.field(c.number()),
 })
 
-const HIDDEN_POSTS_SCHEMA = s.defaulted(s.optional(s.array(s.number())), [])
+export const HIDDEN_POSTS_SCHEMA = s.defaulted(s.optional(s.array(s.number())), [])
+
+export function getHiddenPostIdsFromSession(): Array<number> {
+  let context = getContext()
+
+  let hidden = context.session.get("hidden") || []
+  let validatedHidden = s.parseSafe(HIDDEN_POSTS_SCHEMA, hidden)
+
+  if (validatedHidden.success === false) return []
+
+  return validatedHidden.value ?? []
+}
 
 export function hideAction(returnTo: string) {
   let context = getContext()
@@ -38,11 +49,9 @@ export function hideAction(returnTo: string) {
 
   switch (result.value.intent) {
     case "hide": {
-      let hidden = context.session.get("hidden") || []
-      let validatedHidden = s.parse(HIDDEN_POSTS_SCHEMA, hidden)
-      let hiddenSet = new Set(validatedHidden)
-      hiddenSet.add(result.value.id)
-      context.session.set("hidden", Array.from(hiddenSet))
+      let hidden = new Set(getHiddenPostIdsFromSession())
+      hidden.add(result.value.id)
+      context.session.set("hidden", Array.from(hidden))
       return redirect(returnTo)
     }
 

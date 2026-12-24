@@ -1,7 +1,7 @@
 import { createController } from "remix/router"
 
 import { api } from "../../lib/api.ts"
-import { hideAction } from "../../lib/session.ts"
+import { getHiddenPostIdsFromSession, hideAction } from "../../lib/session.ts"
 import { routes } from "../../routes.ts"
 import { Document } from "../../ui/document.tsx"
 import { Feed } from "../../ui/feed.tsx"
@@ -14,7 +14,8 @@ export const frontController = createController(routes.front, {
 
     async index(context) {
       try {
-        let result = await api.get_posts("/frontstories.json", [], 1)
+        let hidden = getHiddenPostIdsFromSession()
+        let result = await api.get_posts("/frontstories.json", hidden, 1)
         return context.render(
           <Document>
             <Feed stories={result.stories} />

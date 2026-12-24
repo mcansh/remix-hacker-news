@@ -58,7 +58,7 @@ export const controller = createController(routes, {
       return context.render(<Comments comments={kids} />)
     },
 
-    async login(context) {
+    async login() {
       return new Response("404 | Not Found", { status: 404 })
     },
 
