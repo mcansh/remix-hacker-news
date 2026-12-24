@@ -6,15 +6,13 @@ import { staticFiles } from "remix/middleware/static"
 import type { MiddlewareContext } from "remix/router"
 import { createRouter } from "remix/router"
 
-import {
-  askController,
-  controller,
-  frontController,
-  homeController,
-  jobsController,
-  newestController,
-  showController,
-} from "./actions/home.tsx"
+import { askController } from "./actions/ask/controller.tsx"
+import { controller } from "./actions/controller.tsx"
+import { frontController } from "./actions/front/controller.tsx"
+import { homeController } from "./actions/home/controller.tsx"
+import { jobsController } from "./actions/jobs/controller.tsx"
+import { newestController } from "./actions/newest/controller.tsx"
+import { showController } from "./actions/show/controller.tsx"
 import { assets } from "./assets.ts"
 import { sessionCookie, sessionStorage } from "./lib/session.ts"
 import { routes } from "./routes.ts"
