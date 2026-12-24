@@ -13,7 +13,8 @@ export interface DocumentProps {
 const DEFAULT_TITLE = "Remix Hacker News"
 
 export function Document(handle: Handle<DocumentProps>) {
-  let { scriptEntry, stylesheets } = getContext().get(DocumentAssets)
+  let context = getContext()
+  let { scriptEntry, stylesheets } = context.get(DocumentAssets)
   return () => {
     let { title = DEFAULT_TITLE, children } = handle.props
     return (
@@ -22,6 +23,9 @@ export function Document(handle: Handle<DocumentProps>) {
           <meta charSet="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>{title}</title>
+          <meta name="description" content="Hacker News made with Remix.run" />
+          <meta name="robots" content="noindex, nofollow" />
+          <link rel="canonical" href={context.url.href} />
 
           <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
           {stylesheets.map((href) => (

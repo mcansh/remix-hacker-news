@@ -44,6 +44,22 @@ describe("Hacker News API", () => {
     assert.equal(feed.has_more, false)
   })
 
+  it("defaults missing user submissions to an empty list", async (t) => {
+    t.mock.method(globalThis, "fetch", async () =>
+      Response.json({ id: "new", created: 1680191382, karma: 1 }),
+    )
+    let result = await api.get_user("new")
+    assert.deepEqual(result?.user.submitted, [])
+  })
+
+  it("preserves submitted IDs for existing users", async (t) => {
+    t.mock.method(globalThis, "fetch", async () =>
+      Response.json({ id: "dang", created: 1187454947, karma: 45047, submitted: [1, 2, 3] }),
+    )
+    let result = await api.get_user("dang")
+    assert.deepEqual(result?.user.submitted, [1, 2, 3])
+  })
+
   it("returns null for missing stories and users", async (t) => {
     t.mock.method(globalThis, "fetch", async () => Response.json(null))
     assert.equal(await api.get_post(100), null)

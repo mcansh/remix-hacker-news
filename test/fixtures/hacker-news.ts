@@ -9,7 +9,7 @@ export function hackerNews(url: URL) {
     throw new Error(`Unexpected request: ${url}`)
   if (feeds.has(url.pathname)) return ids
   if (url.pathname === "/v0/user/ada.json") {
-    return { id: "ada", created: time, karma: 42, submitted: ids }
+    return { id: "ada", created: time, karma: 42, about: "<p>hi</p>", submitted: ids }
   }
   if (url.pathname.startsWith("/v0/user/")) return null
   let item = url.pathname.match(/^\/v0\/item\/(\d+)\.json$/)

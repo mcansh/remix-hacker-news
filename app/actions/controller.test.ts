@@ -19,11 +19,31 @@ describe("Root controller", () => {
     assertRedirect(await router.fetch(testUrl("/news")), "/")
   })
 
-  it("returns 404 for missing stories, discussions and users", async (t) => {
+  it("returns 404 for missing stories and discussions", async (t) => {
     let router = createRouter(t)
-    for (let path of ["/item/999", "/item/51039008abc", "/item/999/comments", "/user/missing"]) {
+    for (let path of ["/item/999", "/item/51039008abc", "/item/999/comments"]) {
       assert.equal((await router.fetch(testUrl(path))).status, 404)
     }
+  })
+
+  it("returns 404 when Firebase has no matching user", async (t) => {
+    let router = createRouter(t)
+    let response = await router.fetch(testUrl("/user/missing"))
+    assert.equal(response.status, 404)
+    assert.equal(await response.text(), "User not found")
+  })
+
+  it("renders users with no submissions", async (t) => {
+    let router = createRouteTestRouter(t, async () =>
+      Response.json({ id: "OBrien_1107", created: 1680191382, karma: 1 }),
+    )
+    router.map(routes, controller)
+    let response = await router.fetch(testUrl("/user/OBrien_1107"))
+    assert.equal(response.status, 200)
+    let html = await response.text()
+    assert.match(html, /user: OBrien_1107/)
+    assert.match(html, /created: March 30, 2023/)
+    assert.match(html, /karma: 1/)
   })
 
   it("returns a comments fragment without the page shell", async (t) => {
@@ -40,8 +60,10 @@ describe("Root controller", () => {
     let response = await router.fetch(testUrl(routes.user.href({ username: "ada" })))
     assert.equal(response.status, 200)
     let html = await response.text()
+    assert.expect(html).toContain("<title>ada | Remix Hacker News</title>")
     assert.expect(html).toContain("user: ada")
     assert.expect(html).toContain("karma: 42")
+    assert.expect(html).toContain("<p>hi</p>")
     assert.expect(html).toMatch(/<link [^>]*href="\/favicon.svg"[^>]*rel="icon"/)
     assert.expect(html).toContain('href="/app.css"')
     assert.expect(html).toContain('src="/entry.js"')

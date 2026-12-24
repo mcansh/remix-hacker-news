@@ -74,9 +74,9 @@ export const controller = createController(routes, {
 
     async user(context) {
       let result = await api.get_user(context.params.username)
-      if (!result) return new Response("Not Found", { status: 404 })
+      if (!result) return new Response("User not found", { status: 404, statusText: "Not Found" })
       return context.render(
-        <Document>
+        <Document title={`${result.user.id} | Remix Hacker News`}>
           <div>
             <div>user: {result.user.id}</div>
             <div>

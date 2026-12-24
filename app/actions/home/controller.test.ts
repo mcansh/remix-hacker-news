@@ -13,6 +13,17 @@ function createRouter(t: TestContext) {
 }
 
 describe("Home controller", () => {
+  it("discourages indexing and preserves the canonical page URL", async (t) => {
+    let router = createRouter(t)
+    let response = await router.fetch(testUrl("/?page=2"))
+    assert.equal(response.headers.get("X-Robots-Tag"), "noindex, nofollow")
+    let html = await response.text()
+    assert.match(html, /<title>Remix Hacker News<\/title>/)
+    assert.ok(html.includes('<meta name="robots" content="noindex, nofollow"'))
+    assert.ok(html.includes('<meta name="description" content="Hacker News made with Remix.run"'))
+    assert.ok(html.includes('<link rel="canonical" href="https://example.test/?page=2"'))
+  })
+
   it("appends the remaining stories and hides More on the last page", async (t) => {
     let router = createRouter(t)
     let first = await router.fetch(testUrl("/"))
