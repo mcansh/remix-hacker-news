@@ -1,4 +1,4 @@
-import assert from "remix/assert"
+import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
 import { parseEnv } from "./env.ts"
@@ -13,12 +13,14 @@ describe("session secrets", () => {
   })
 
   it("rejects a missing binding", () => {
-    assert.throws(() => parseEnv({}))
+    assert.expect(() => parseEnv({})).toThrow()
   })
 
   it("requires at least 32 characters per secret after trimming", () => {
     assert.deepEqual(parseEnv({ SESSION_SECRETS: current }).SESSION_SECRETS, [current])
-    assert.throws(() => parseEnv({ SESSION_SECRETS: `${current}, ${previous.slice(1)} ` }))
-    assert.throws(() => parseEnv({ SESSION_SECRETS: `${current},` }))
+    assert
+      .expect(() => parseEnv({ SESSION_SECRETS: `${current}, ${previous.slice(1)} ` }))
+      .toThrow()
+    assert.expect(() => parseEnv({ SESSION_SECRETS: `${current},` })).toThrow()
   })
 })

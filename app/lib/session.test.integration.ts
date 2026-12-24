@@ -1,4 +1,4 @@
-import assert from "remix/assert"
+import * as assert from "remix/assert"
 import { createCookie } from "remix/cookie"
 import { session } from "remix/middleware/session"
 import { createRouter } from "remix/router"
@@ -53,8 +53,8 @@ describe("signed session cookies", () => {
 
   it("accepts the original cookie and ignores a modified signature", async () => {
     let cookie = sessionHeader(await hide(String(first)))
-    assert.doesNotMatch(await feed(cookie), /Story 1\b/)
-    assert.match(await feed(cookie + "x"), /Story 1\b/)
+    assert.expect(await feed(cookie)).not.toMatch(/Story 1\b/)
+    assert.expect(await feed(cookie + "x")).toMatch(/Story 1\b/)
   })
 
   it("leaves the cookie untouched for an invalid hide", async () => {
@@ -64,17 +64,17 @@ describe("signed session cookies", () => {
 
   it("ignores an expired cookie even when its signature is valid", async () => {
     let expired = await seedSession([first], current, -1)
-    assert.match(await feed(expired), /Story 1\b/)
+    assert.expect(await feed(expired)).toMatch(/Story 1\b/)
   })
 
   it("retains old session data and signs updates with the current secret", async () => {
     let old = await seedSession([first], previous)
     let updated = sessionHeader(await hide(String(first + 1), old))
     let signer = createCookie("__session", { secrets: [current] })
-    assert.ok(await signer.parse(updated))
+    assert.expect(await signer.parse(updated)).toBeTruthy()
     let html = await feed(updated)
-    assert.doesNotMatch(html, /Story [12]\b/)
-    assert.match(html, /Story 3\b/)
+    assert.expect(html).not.toMatch(/Story [12]\b/)
+    assert.expect(html).toMatch(/Story 3\b/)
   })
 
   it("evicts only the oldest ID and stays under 4096 bytes at capacity", async () => {
@@ -82,9 +82,10 @@ describe("signed session cookies", () => {
     let full = await seedSession([first, first + 1, ...otherIds])
     let response = await hide(String(first + 2), full)
     let html = await feed(sessionHeader(response))
-    assert.match(html, /Story 1\b/)
-    assert.doesNotMatch(html, /Story [23]\b/)
+    assert.expect(html).toMatch(/Story 1\b/)
+    assert.expect(html).not.toMatch(/Story [23]\b/)
     let header = response.headers.get("Set-Cookie")
-    assert.ok(header && Buffer.byteLength(header) < 4096)
+    assert.ok(header)
+    assert.expect(Buffer.byteLength(header)).toBeLessThan(4096)
   })
 })

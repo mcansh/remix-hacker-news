@@ -1,4 +1,4 @@
-import assert from "remix/assert"
+import * as assert from "remix/assert"
 import { ValidationError } from "remix/data-schema"
 import { describe, it } from "remix/test"
 
@@ -52,8 +52,8 @@ describe("Hacker News API", () => {
 
   it("rejects malformed stories and users", async (t) => {
     t.mock.method(globalThis, "fetch", async () => Response.json({ id: "wrong" }))
-    await assert.rejects(api.get_post(999), ValidationError)
-    await assert.rejects(api.get_user("malformed"), ValidationError)
+    await assert.expect(api.get_post(999)).rejects.toThrow(ValidationError)
+    await assert.expect(api.get_user("malformed")).rejects.toThrow(ValidationError)
   })
 
   it("preserves nested replies and skips deleted comments", async (t) => {

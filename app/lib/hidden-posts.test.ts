@@ -1,4 +1,4 @@
-import assert from "remix/assert"
+import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
 import { addHiddenPost } from "./hidden-posts.ts"
