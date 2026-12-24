@@ -83,3 +83,98 @@ describe("Hacker News API", () => {
     )
   })
 })
+
+describe("Firebase items", () => {
+  it("narrows the same cached item independently of request order", async (t) => {
+    t.mock.method(globalThis, "fetch", async (url: URL) => {
+      let id = Number.parseInt(url.pathname.split("/")[3])
+      return Response.json({
+        id,
+        type: "comment",
+        parent: 10,
+        time: 123,
+        by: "ada",
+        text: "Cached comment",
+      })
+    })
+    assert.equal(await api.get_post(700), null)
+    assert.equal((await api.get_comments([700]))[0].text, "Cached comment")
+    assert.equal((await api.get_comments([701]))[0].text, "Cached comment")
+    assert.equal(await api.get_post(701), null)
+  })
+
+  it("skips deleted posts and poll options and falls back to discussion for invalid links", async (t) => {
+    t.mock.method(globalThis, "fetch", async (url: URL) => {
+      if (url.pathname.endsWith("askstories.json")) return Response.json([710, 711, 712, 713, 714])
+      let id = Number.parseInt(url.pathname.split("/")[3])
+      if (id === 710) return Response.json({ id, type: "story", deleted: true, time: 123 })
+      if (id === 711)
+        return Response.json({ id, type: "pollopt", poll: 123, time: 123, score: 1, text: "Yes" })
+      if (id === 714) return Response.json({ id, type: "story", dead: true, time: 123 })
+      return Response.json({
+        id,
+        type: "story",
+        time: 123,
+        score: 1,
+        by: "ada",
+        title: "Post",
+        url: id === 712 ? "broken" : "javascript:void(0)",
+      })
+    })
+    let { stories } = await api.get_posts("/askstories.json")
+    assert.deepEqual(
+      stories.map((post) => [post.id, post.url]),
+      [
+        [712, undefined],
+        [713, undefined],
+      ],
+    )
+    assert.equal(await api.get_post(710), null)
+    assert.equal(await api.get_post(711), null)
+  })
+
+  it("preserves live descendants of deleted comments and skips missing siblings", async (t) => {
+    t.mock.method(globalThis, "fetch", async (url: URL) => {
+      let id = Number.parseInt(url.pathname.split("/")[3])
+      if (id === 721) return Response.json(null)
+      if (id === 722) return Response.json({ id, type: "comment", deleted: true, kids: [723] })
+      return Response.json({
+        id,
+        type: "comment",
+        by: "ada",
+        text: String(id),
+        parent: 722,
+        time: 123,
+      })
+    })
+    let comments = await api.get_comments([720, 721, 722, 724])
+    assert.deepEqual(
+      comments.map((c) => c.id),
+      [720, 723, 724],
+    )
+  })
+})
+
+describe("comment traversal", () => {
+  it("fetches each ID once even when references repeat or form a cycle", async (t) => {
+    let ids: number[] = []
+    t.mock.method(globalThis, "fetch", async (url: URL) => {
+      let id = Number.parseInt(url.pathname.split("/")[3])
+      ids.push(id)
+      return Response.json({
+        id,
+        type: "comment",
+        time: 123,
+        by: "ada",
+        parent: 1,
+        text: String(id),
+        kids: id === 740 ? [741, 741] : [740],
+      })
+    })
+    let comments = await api.get_comments([740, 740])
+    assert.deepEqual(ids, [740, 741])
+    assert.equal(comments.length, 1)
+    assert.equal(comments[0].kids.length, 1)
+    assert.deepEqual(comments[0].kids[0].kids, [])
+  })
+})

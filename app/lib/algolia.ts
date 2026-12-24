@@ -4,6 +4,7 @@ import timeago from "time-ago"
 import type { Feed } from "./api.ts"
 import { cachedFetch } from "./cached-fetch.ts"
 import { itemIdText } from "./item-id.ts"
+import { storyUrl } from "./story-url.ts"
 
 const PAGE_SIZE = 30
 
@@ -23,12 +24,6 @@ const SearchSchema = s.object({
     .number()
     .refine((value) => Number.isSafeInteger(value) && value >= 0, "Invalid page count"),
 })
-
-function storyUrl(value: string | null | undefined) {
-  if (!value) return
-  let url = URL.parse(value)
-  if (url?.protocol === "https:" || url?.protocol === "http:") return url.href
-}
 
 export async function getPastStories(day: string, hidden: Array<number>): Promise<Feed> {
   let start = Date.parse(day) / 1000

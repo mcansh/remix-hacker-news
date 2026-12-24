@@ -3,6 +3,7 @@ import timeago from "time-ago"
 
 import { cachedFetch } from "./cached-fetch.ts"
 import { itemId } from "./item-id.ts"
+import { storyUrl } from "./story-url.ts"
 
 const PostSchema = s.object({
   by: s.string(),
@@ -12,8 +13,8 @@ const PostSchema = s.object({
   score: s.number(),
   time: s.number(),
   title: s.string(),
-  type: s.enum_(["job", "story", "poll", "pollopt", "comment"]),
-  url: s.optional(s.string()),
+  type: s.enum_(["job", "story", "poll"]),
+  url: s.optional(s.string()).transform(storyUrl),
   text: s.optional(s.string()),
 })
 
@@ -33,6 +34,25 @@ const CommentSchema = s.object({
   time: s.number(),
   type: s.literal("comment"),
 })
+
+const UnavailableSchema = s
+  .object({
+    id: itemId,
+    kids: s.optional(s.array(itemId)),
+    dead: s.optional(s.boolean()),
+    deleted: s.optional(s.boolean()),
+  })
+  .refine((item) => item.dead === true || item.deleted === true, "Expected a dead or deleted item")
+  .transform((item) => ({ type: "unavailable" as const, kids: item.kids }))
+
+const ItemSchema = s.nullable(
+  s.union([
+    UnavailableSchema,
+    PostSchema,
+    CommentSchema,
+    s.object({ id: itemId, type: s.literal("pollopt") }),
+  ]),
+)
 
 export type Post = s.InferOutput<typeof PostSchema> & {
   relative_date: string
@@ -57,16 +77,12 @@ export type FeedEndpoint =
 type Endpoint = FeedEndpoint | `/user/${string}.json` | `/item/${number}.json`
 
 class Api {
-  #base_url = "https://hacker-news.firebaseio.com"
-
   #get_url(path: Endpoint) {
-    return new URL(this.#formatPath(path), this.#base_url)
+    return new URL(`https://hacker-news.firebaseio.com/v0${path}`)
   }
 
-  #formatPath(string: string) {
-    let parts = string.split("/")
-    if (parts.at(0) !== "v0") parts.unshift("v0")
-    return "/" + parts.filter(Boolean).join("/")
+  #get_item(id: number) {
+    return cachedFetch(this.#get_url(`/item/${id}.json`), ItemSchema)
   }
 
   async get_user(username: string) {
@@ -90,25 +106,21 @@ class Api {
     let start = options.cumulative ? 0 : (page - 1) * perPage
     let end = page * perPage
 
-    let visible = ids.filter((id) => !hidden.includes(id))
+    let excluded = new Set(hidden)
+    let visible = ids.filter((id) => !excluded.has(id))
 
-    let critical = await Promise.all(
-      visible.slice(start, end).map(async (id) => {
-        let url = this.#get_url(`/item/${id}.json`)
-        return cachedFetch(url, s.nullable(PostSchema))
-      }),
-    )
+    let posts = await Promise.all(visible.slice(start, end).map((id) => this.get_post(id)))
 
     return {
       has_more: visible.length > end,
-      stories: critical
+      stories: posts
         .filter((item) => item !== null)
         .map((item, index) => ({
           number: start + index + 1,
           id: item.id,
           title: item.title,
           url: item.url,
-          relative_date: timeago.ago(item.time * 1000),
+          relative_date: item.relative_date,
           type: item.type,
           time: item.time,
           score: item.score,
@@ -119,9 +131,15 @@ class Api {
   }
 
   async get_post(id: number): Promise<Post | null> {
-    let url = this.#get_url(`/item/${id}.json`)
-    let story = await cachedFetch(url, s.nullable(PostSchema))
-    if (story === null) return null
+    let story = await this.#get_item(id)
+    if (
+      !story ||
+      story.type === "comment" ||
+      story.type === "unavailable" ||
+      story.type === "pollopt"
+    ) {
+      return null
+    }
 
     return {
       ...story,
@@ -129,27 +147,20 @@ class Api {
     }
   }
 
-  async get_comments(kids: Array<number> | undefined): Promise<Comment[]> {
+  async get_comments(kids: number[] | undefined, seen = new Set<number>()): Promise<Comment[]> {
     if (!kids) return []
-    let comments = await Promise.all(
-      kids.map(async (id) => {
-        let comment = await this.get_comment(id)
-        return { ...comment, kids: await this.get_comments(comment.kids) }
+    let branches = await Promise.all(
+      kids.map(async (id): Promise<Comment[]> => {
+        if (seen.has(id)) return []
+        seen.add(id)
+        let item = await this.#get_item(id)
+        if (!item || (item.type !== "comment" && item.type !== "unavailable")) return []
+        let replies = await this.get_comments(item.kids, seen)
+        if (item.type === "unavailable" || (!item.by && !item.text)) return replies
+        return [{ ...item, relative_date: timeago.ago(item.time * 1000), kids: replies }]
       }),
     )
-
-    return comments.filter(
-      (comment) => comment.by != null || comment.text != null || comment.kids.length > 0,
-    )
-  }
-
-  async get_comment(id: number) {
-    let url = this.#get_url(`/item/${id}.json`)
-    let comment = await cachedFetch(url, CommentSchema)
-    return {
-      ...comment,
-      relative_date: timeago.ago(comment.time * 1000),
-    }
+    return branches.flat()
   }
 }
 
