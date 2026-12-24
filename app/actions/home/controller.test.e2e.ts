@@ -4,6 +4,19 @@ import { describe, it } from "remix/test"
 import { openFeed } from "../../../test/browser.ts"
 
 describe("Home feed", () => {
+  it("keeps navigation in view on small phones and tablets", async (t) => {
+    let page = await openFeed(t)
+    for (let width of [320, 360, 375, 768, 795, 796]) {
+      await page.setViewportSize({ width, height: 800 })
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+      let nav = page.getByRole("navigation")
+      assert.equal(
+        await nav.evaluate((element) => element.scrollWidth <= element.clientWidth),
+        true,
+      )
+    }
+  })
+
   it("loads the site icon and feed styles from the built Worker", async (t) => {
     let page = await openFeed(t)
     let logo = page.getByRole("img", { name: "remix logo" })

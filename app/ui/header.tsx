@@ -2,6 +2,8 @@ import { getContext } from "remix/middleware/async-context"
 
 import { routes } from "../routes.ts"
 
+const linkClass = "px-1 min-[375px]:px-2.5 aria-[current='page']:text-white"
+
 const links = [
   { to: routes.newest.index.href(), text: "new" },
   { to: routes.front.index.href(), text: "past" },
@@ -33,7 +35,7 @@ export function Header() {
             <li key={link.to}>
               <a
                 aria-current={isActivePage(link.to) ? "page" : undefined}
-                class="px-2.5 aria-[current='page']:text-white"
+                class={linkClass}
                 href={link.to}
               >
                 {link.text}
@@ -43,7 +45,7 @@ export function Header() {
         </ul>
         <div>
           <a
-            class="px-2.5 aria-[current='page']:text-white"
+            class={linkClass}
             aria-current={isActivePage(routes.login.href()) ? "page" : undefined}
             href={routes.login.href()}
           >
