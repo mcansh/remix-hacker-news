@@ -1,11 +1,41 @@
 import * as assert from "remix/assert"
+import type { TestContext } from "remix/test"
 import { describe, it } from "remix/test"
 
 import { createRouteTestRouter, testUrl } from "../../../test/router.ts"
 import { routes } from "../../routes.ts"
 import { frontController } from "./controller.tsx"
 
+function navigation(t: TestContext, today: string) {
+  t.useFakeTimers({ now: new Date(`${today}T00:15:00Z`) })
+  let router = createRouteTestRouter(t)
+  router.map(routes.front, frontController)
+  return async (day: string) => {
+    let response = await router.fetch(testUrl(`/front?day=${day}`))
+    assert.equal(response.status, 200)
+    let html = await response.text()
+    let forward = html.split("Go forward")[1] ?? ""
+    return Array.from(forward.matchAll(/href="\/front\?day=([\d-]+)"/g), (match) => match[1])
+  }
+}
+
 describe("Past controller", () => {
+  it("shows forward links only when the destination is today or earlier in UTC", async (t) => {
+    let forward = navigation(t, "2025-03-15")
+    assert.deepEqual(await forward("2025-03-15"), [])
+    assert.deepEqual(await forward("2025-03-14"), ["2025-03-15"])
+    assert.deepEqual(await forward("2025-02-16"), ["2025-02-17"])
+    assert.deepEqual(await forward("2025-02-15"), ["2025-02-16", "2025-03-15"])
+    assert.deepEqual(await forward("2024-03-16"), ["2024-03-17", "2024-04-16"])
+    assert.deepEqual(await forward("2024-03-15"), ["2024-03-16", "2024-04-15", "2025-03-15"])
+  })
+
+  it("clamps month and year jumps to the end of February", async (t) => {
+    let forward = navigation(t, "2029-02-28")
+    assert.deepEqual(await forward("2029-01-31"), ["2029-02-01", "2029-02-28"])
+    assert.deepEqual(await forward("2028-02-29"), ["2028-03-01", "2028-03-29", "2029-02-28"])
+  })
+
   it("requests yesterday's stories in UTC and renders Algolia hits directly", async (t) => {
     t.useFakeTimers({ now: new Date("2024-03-01T00:15:00Z") })
     let router = createRouteTestRouter(t, async (url) => {

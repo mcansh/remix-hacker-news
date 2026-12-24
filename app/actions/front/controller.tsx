@@ -1,4 +1,6 @@
 import { addDays } from "date-fns/addDays"
+import { addMonths } from "date-fns/addMonths"
+import { addYears } from "date-fns/addYears"
 import { format } from "date-fns/format"
 import { parseISO } from "date-fns/parseISO"
 import { createController } from "remix/router"
@@ -8,6 +10,28 @@ import { getHiddenPostIdsFromSession, hideAction } from "../../lib/session.ts"
 import { routes } from "../../routes.ts"
 import { Document } from "../../ui/document.tsx"
 import { Feed } from "../../ui/feed.tsx"
+
+function dateLinks(date: Date, direction: 1 | -1, today: Date) {
+  let links = [
+    { label: "day", target: addDays(date, direction) },
+    { label: "month", target: addMonths(date, direction) },
+    { label: "year", target: addYears(date, direction) },
+  ].filter(({ target }) => direction < 0 || target <= today)
+
+  let separators = links.length === 3 ? ["", ", ", ", or "] : ["", " or "]
+  return links.map(({ label, target }, index) => {
+    let day = format(target, "yyyy-MM-dd")
+    let href = routes.front.index.href(undefined, { searchParams: { day } })
+    return (
+      <>
+        {separators[index]}
+        <a class="underline" href={href}>
+          {label}
+        </a>
+      </>
+    )
+  })
+}
 
 export const frontController = createController(routes.front, {
   actions: {
@@ -29,6 +53,13 @@ export const frontController = createController(routes.front, {
 
         return context.render(
           <Document title={`Past | ${day} | Remix Hacker News`}>
+            <div class="pt-4 pb-2 px-8 space-y-2">
+              <p>Stories from {format(date, "MMMM d, yyyy")} (UTC)</p>
+              <p>
+                Go back a {dateLinks(date, -1, today)}.
+                {date < today ? <> Go forward a {dateLinks(date, 1, today)}.</> : null}
+              </p>
+            </div>
             <Feed stories={stories} />
           </Document>,
         )
