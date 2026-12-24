@@ -19,3 +19,6 @@ minimumReleaseAgeExclude:
   - "cf"
   - "pitlane"
   - "remix"
+
+update:
+  githubActions: true

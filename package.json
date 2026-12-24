@@ -21,27 +21,27 @@
     "typecheck": "node --run cf-typegen && tsc -b --noEmit"
   },
   "dependencies": {
-    "@epic-web/cachified": "^5.7.4",
+    "@epic-web/cachified": "^5.7.5",
     "fetch-extras": "^3.2.1",
-    "lru-cache": "^11.6.0",
+    "lru-cache": "^11.6.6",
     "pitlane": "1.0.0-alpha.4",
     "remix": "^3.5.0",
     "time-ago": "^0.2.1"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.2.3",
-    "@oxlint/plugins": "^1.98.0",
+    "@oxlint/plugins": "^1.99.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
-    "cf": "^1.1.0",
-    "miniflare": "5.20261216.0",
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
-    "oxlint-tsgolint": "^7.0.2009",
-    "playwright": "1.66.0",
+    "cf": "^1.4.0",
+    "miniflare": "5.20261217.1",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "playwright": "1.66.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.4",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
     "vite-plugin-devtools-json": "^1.0.0"
   },
   "devEngines": {
