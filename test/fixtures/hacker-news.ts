@@ -1,0 +1,36 @@
+const ids = Array.from({ length: 31 }, (_, i) => 51039008 + i)
+const feeds = new Set(
+  ["top", "ask", "front", "job", "new", "show"].map((name) => `/v0/${name}stories.json`),
+)
+const time = 1700000000
+
+export function hackerNews(url: URL) {
+  if (url.origin !== "https://hacker-news.firebaseio.com")
+    throw new Error(`Unexpected request: ${url}`)
+  if (feeds.has(url.pathname)) return ids
+  if (url.pathname === "/v0/user/ada.json") {
+    return { id: "ada", created: time, karma: 42, submitted: ids }
+  }
+  if (url.pathname.startsWith("/v0/user/")) return null
+  let item = url.pathname.match(/^\/v0\/item\/(\d+)\.json$/)
+  if (!item) throw new Error(`Unexpected endpoint: ${url}`)
+  let id = Number(item[1])
+  let index = ids.indexOf(id)
+  if (index !== -1) {
+    return {
+      id,
+      by: "ada",
+      time,
+      title: `Story ${index + 1}`,
+      type: "story",
+      score: 10,
+      descendants: index === 0 ? 2 : 0,
+      kids: index === 0 ? [101, 103] : [],
+    }
+  }
+  let comment = { id, type: "comment", time, parent: ids[0] }
+  if (id === 101) return { ...comment, by: "grace", text: "First comment", kids: [102] }
+  if (id === 102) return { ...comment, parent: 101, by: "ada", text: "Nested reply" }
+  if (id === 103) return { ...comment, deleted: true }
+  return null
+}

@@ -16,21 +16,16 @@ export const homeController = createController(routes.home, {
     async index(context) {
       let pageParam = context.url.searchParams.get("page")
 
-      if (pageParam && pageParam === "1") {
+      let page = Number(pageParam ?? 1)
+      if (pageParam != null && (!Number.isSafeInteger(page) || page <= 1)) {
         context.url.searchParams.delete("page")
         return redirect(context.url.toString())
       }
 
-      let page = Number(pageParam) || 1
-
-      let pages = [...Array.from({ length: page }).keys()]
       let hidden = getHiddenPostIdsFromSession()
-      let result = await Promise.all(
-        pages.map((current) => api.get_posts("/topstories.json", hidden, current + 1)),
-      )
-
-      let stories = result.flatMap((p) => p.stories)
-      let has_more = result.at(-1)?.has_more ?? false
+      let { stories, has_more } = await api.get_posts("/topstories.json", hidden, page, {
+        cumulative: true,
+      })
 
       return context.render(
         <Document>

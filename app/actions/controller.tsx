@@ -9,16 +9,17 @@ import { routes } from "../routes.ts"
 import { Document } from "../ui/document.tsx"
 import { Feed } from "../ui/feed.tsx"
 
+function getStory(param: string) {
+  let id = Number(param)
+  if (!Number.isSafeInteger(id) || id <= 0) return null
+  return api.get_post(id)
+}
+
 export const controller = createController(routes, {
   actions: {
     async item(context) {
-      let id = Number.parseInt(context.params.id)
-
-      if (Number.isNaN(id)) {
-        return new Response("Not Found", { status: 404, statusText: "Not Found" })
-      }
-
-      let story = await api.get_post(id)
+      let story = await getStory(context.params.id)
+      if (!story) return new Response("Not Found", { status: 404 })
 
       return context.render(
         <Document title={`${story.title} | Remix Hacker News`}>
@@ -36,7 +37,7 @@ export const controller = createController(routes, {
             ) : null}
 
             <Frame
-              src={routes.comments.href({ id })}
+              src={routes.comments.href({ id: story.id })}
               name="comments"
               fallback={<div className="mt-4">Loading Comments...</div>}
             />
@@ -46,13 +47,8 @@ export const controller = createController(routes, {
     },
 
     async comments(context) {
-      let id = Number.parseInt(context.params.id)
-
-      if (Number.isNaN(id)) {
-        return new Response("Not Found", { status: 404, statusText: "Not Found" })
-      }
-
-      let story = await api.get_post(id)
+      let story = await getStory(context.params.id)
+      if (!story) return new Response("Not Found", { status: 404 })
       let kids = await api.get_comments(story.kids)
 
       return context.render(<Comments comments={kids} />)
@@ -78,6 +74,7 @@ export const controller = createController(routes, {
 
     async user(context) {
       let result = await api.get_user(context.params.username)
+      if (!result) return new Response("Not Found", { status: 404 })
       return context.render(
         <Document>
           <div>

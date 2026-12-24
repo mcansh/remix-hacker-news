@@ -3,7 +3,7 @@ import { cachified, totalTtl } from "@epic-web/cachified"
 import { throwIfHttpError } from "fetch-extras"
 import { LRUCache } from "lru-cache"
 import * as s from "remix/data-schema"
-import * as timeago from "time-ago"
+import timeago from "time-ago"
 
 /* lru cache is not part of this package but a simple non-persistent cache */
 const lruInstance = new LRUCache<string, CacheEntry>({ max: 1000 })
@@ -119,6 +119,7 @@ class Api {
     let response = await throwIfHttpError(fetch(url))
 
     let data = await response.json()
+    if (data === null) return null
     let user = s.parse(UserSchema, data)
     return { user, posts: [] }
   }
@@ -127,6 +128,7 @@ class Api {
     endpoint: Endpoint,
     hidden: Array<number> = [],
     page: number = 1,
+    options: { cumulative?: boolean } = {},
   ): Promise<{
     stories: Feed
     has_more: boolean
@@ -135,38 +137,41 @@ class Api {
     let ids = await cachedFetch(url, s.array(s.number()))
 
     let perPage = 30
-    let start = (page - 1) * perPage
-    let end = start + perPage
+    let start = options.cumulative ? 0 : (page - 1) * perPage
+    let end = page * perPage
 
-    let critical_ids = ids.filter((id) => !hidden.includes(id)).slice(start, end)
+    let visible = ids.filter((id) => !hidden.includes(id))
 
     let critical = await Promise.all(
-      critical_ids.map(async (id) => {
+      visible.slice(start, end).map(async (id) => {
         let url = this.#get_url(`/item/${id}.json`)
-        return cachedFetch(url, PostSchema)
+        return cachedFetch(url, s.nullable(PostSchema))
       }),
     )
 
     return {
-      has_more: ids.length > end,
-      stories: critical.map((item) => ({
-        number: (start += 1),
-        id: item.id,
-        title: item.title,
-        url: item.url,
-        relative_date: timeago.ago(item.time * 1000),
-        type: item.type,
-        time: item.time,
-        score: item.score,
-        by: item.by,
-        descendants: item.descendants,
-      })),
+      has_more: visible.length > end,
+      stories: critical
+        .filter((item) => item !== null)
+        .map((item, index) => ({
+          number: start + index + 1,
+          id: item.id,
+          title: item.title,
+          url: item.url,
+          relative_date: timeago.ago(item.time * 1000),
+          type: item.type,
+          time: item.time,
+          score: item.score,
+          by: item.by,
+          descendants: item.descendants,
+        })),
     }
   }
 
-  async get_post(id: number): Promise<Post> {
+  async get_post(id: number): Promise<Post | null> {
     let url = this.#get_url(`/item/${id}.json`)
-    let story = await cachedFetch(url, PostSchema)
+    let story = await cachedFetch(url, s.nullable(PostSchema))
+    if (story === null) return null
 
     return {
       ...story,
@@ -176,22 +181,16 @@ class Api {
 
   async get_comments(kids: Array<number> | undefined): Promise<Comment[]> {
     if (!kids) return []
-    let comments = await Promise.all(kids.map((id) => this.get_comment(id)))
-
-    let childComments = await Promise.all(
-      comments.map(async (comment) => {
-        if (!comment.kids) return []
-        return this.get_comments(comment.kids)
+    let comments = await Promise.all(
+      kids.map(async (id) => {
+        let comment = await this.get_comment(id)
+        return { ...comment, kids: await this.get_comments(comment.kids) }
       }),
     )
 
-    return comments.map((comment, index) => {
-      let kids = childComments[index] ?? []
-      return {
-        ...comment,
-        kids: kids.filter((kid) => kid.by != undefined || kid.text != undefined),
-      }
-    })
+    return comments.filter(
+      (comment) => comment.by != null || comment.text != null || comment.kids.length > 0,
+    )
   }
 
   async get_comment(id: number) {
