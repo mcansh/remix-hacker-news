@@ -24,7 +24,7 @@ export function Feed(handle: Handle<Props>) {
               <div>
                 <div>
                   {story.url ? (
-                    <a className="mr-2 inline-block text-black" href={story.url}>
+                    <a target="_blank" rel="noopener noreferrer" className="mr-2 inline-block text-black" href={story.url}>
                       {story.title}
                     </a>
                   ) : (
