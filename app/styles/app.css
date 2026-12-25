@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --default-font-family: Verdana;
+
+  --text-subtext: 8pt;
+  --text-base: 10pt;
+
+  --color-primary: #ff6600;
+  --color-bg: #f6f6ef;
+  --color-muted: #6e6e6e;
+  --color-default: #6e6e6e;
+  --color-black: #000000;
+  --color-white: #ffffff;
+}
+
+.hn-html {
+  overflow-wrap: anywhere;
+}
+
+.hn-html pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.hn-html a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
