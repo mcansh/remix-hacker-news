@@ -61,6 +61,8 @@ describe("Root controller", () => {
     assert.equal(response.status, 200)
     let fragment = await response.text()
     assert.expect(fragment).toMatch(/First comment[\s\S]*Nested reply/)
+    assert.expect(fragment).toMatch(/<ul[\s\S]*<li[\s\S]*First comment/)
+    assert.expect(fragment).toMatch(/<ul[\s\S]*<li[\s\S]*Nested reply/)
     assert.expect(fragment).not.toMatch(/<html|<header|Loading Comments/)
   })
 

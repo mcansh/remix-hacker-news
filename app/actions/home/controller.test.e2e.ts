@@ -115,6 +115,12 @@ describe("Home feed", () => {
     }
   })
 
+  it("exposes the story feed as an ordered list", async (t) => {
+    let page = await openFeed(t)
+    assert.equal((await page.getByRole("list").count()) > 0, true)
+    assert.equal(await page.locator("ol > li").count(), 30)
+  })
+
   it("loads the site icon and feed styles from the built Worker", async (t) => {
     let page = await openFeed(t)
     let logo = page.getByRole("img", { name: "remix logo" })

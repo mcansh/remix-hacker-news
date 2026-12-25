@@ -134,9 +134,9 @@ function Comments(handle: Handle<{ comments: Array<Comment> | undefined; depth?:
     let marginLeft = depth === 1 ? 0 : depth * 4
 
     return (
-      <div className="mt-4 space-y-4" style={{ marginLeft }}>
+      <ul className="mt-4 list-none space-y-4" style={{ marginLeft }}>
         {comments.map((comment) => (
-          <div key={comment.id}>
+          <li key={comment.id}>
             <p>
               {comment.by} {comment.relative_date}
             </p>
@@ -146,9 +146,9 @@ function Comments(handle: Handle<{ comments: Array<Comment> | undefined; depth?:
             {comment.kids == undefined || comment.kids.length === 0 ? null : (
               <Comments comments={comment.kids} depth={depth + 1} />
             )}
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     )
   }
 }

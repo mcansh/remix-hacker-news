@@ -13,74 +13,78 @@ export function Feed(handle: Handle<Props>) {
     let { hasMore, page, stories, hidden } = handle.props
     let intent = hidden ? "unhide" : "hide"
     return (
-      <div className="my-2.5 space-y-2.5 px-2.5 py-1">
-        {stories.map((story) => {
-          let commentText = story.descendants === 1 ? "comment" : "comments"
-          let pointsText = story.score === 1 ? "point" : "points"
+      <div className="my-2.5 px-2.5 py-1">
+        <ol className="list-none space-y-2.5" start={stories[0]?.number ?? 1}>
+          {stories.map((story) => {
+            let commentText = story.descendants === 1 ? "comment" : "comments"
+            let pointsText = story.score === 1 ? "point" : "points"
 
-          return (
-            <div key={story.id} className="flex space-x-2.5">
-              <span className="text-sm">{story.number}.</span>
-              <div>
+            return (
+              <li key={story.id} className="flex space-x-2.5">
+                <span className="text-sm">{story.number}.</span>
                 <div>
-                  {story.url ? (
-                    <a
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mr-2 inline-block text-black"
-                      href={story.url}
-                    >
-                      {story.title}
-                    </a>
-                  ) : (
-                    <a
-                      className="mr-2 inline-block text-black"
-                      href={routes.item.href({ id: story.id })}
-                    >
-                      {story.title}
-                    </a>
-                  )}
-                  {story.url ? (
-                    <>
-                      (
-                      <span className="text-sm hover:underline">{new URL(story.url).hostname}</span>
-                      )
-                    </>
-                  ) : null}
-                </div>
-                <div className="text-muted text-subtext">
-                  {story.score} {pointsText} by{" "}
-                  <a className="underline" href={routes.user.href({ username: story.by })}>
-                    {story.by}
-                  </a>{" "}
-                  {story.relative_date}
-                  {" | "}
-                  <form method="post" className="inline">
-                    <input type="hidden" name="id" value={story.id} />
-                    <button
-                      className="text-muted underline"
-                      name="intent"
-                      value={intent}
-                      type="submit"
-                    >
-                      {intent}
-                    </button>
-                  </form>
-                  {story.descendants != null ? (
-                    <>
-                      {" | "}
-                      <a className="underline" href={routes.item.href({ id: story.id })}>
-                        {story.descendants === 0
-                          ? "discuss"
-                          : `${story.descendants} ${commentText}`}
+                  <div>
+                    {story.url ? (
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mr-2 inline-block text-black"
+                        href={story.url}
+                      >
+                        {story.title}
                       </a>
-                    </>
-                  ) : null}
+                    ) : (
+                      <a
+                        className="mr-2 inline-block text-black"
+                        href={routes.item.href({ id: story.id })}
+                      >
+                        {story.title}
+                      </a>
+                    )}
+                    {story.url ? (
+                      <>
+                        (
+                        <span className="text-sm hover:underline">
+                          {new URL(story.url).hostname}
+                        </span>
+                        )
+                      </>
+                    ) : null}
+                  </div>
+                  <div className="text-muted text-subtext">
+                    {story.score} {pointsText} by{" "}
+                    <a className="underline" href={routes.user.href({ username: story.by })}>
+                      {story.by}
+                    </a>{" "}
+                    {story.relative_date}
+                    {" | "}
+                    <form method="post" className="inline">
+                      <input type="hidden" name="id" value={story.id} />
+                      <button
+                        className="text-muted underline"
+                        name="intent"
+                        value={intent}
+                        type="submit"
+                      >
+                        {intent}
+                      </button>
+                    </form>
+                    {story.descendants != null ? (
+                      <>
+                        {" | "}
+                        <a className="underline" href={routes.item.href({ id: story.id })}>
+                          {story.descendants === 0
+                            ? "discuss"
+                            : `${story.descendants} ${commentText}`}
+                        </a>
+                      </>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-            </div>
-          )
-        })}
+              </li>
+            )
+          })}
+        </ol>
 
         {hasMore && page != null ? (
           <a href={`?page=${page + 1}`} className="ml-8 mt-8 block text-black">

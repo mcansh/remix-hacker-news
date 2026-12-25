@@ -39,6 +39,7 @@ describe("Feed", () => {
     assert.expect(container.textContent).toMatch(/2 points by ada/)
     assert.equal(href("1 comment"), "/item/42")
     assert.equal(href("discuss"), "/item/53")
+    assert.equal(container.querySelectorAll("ol > li").length, 2)
   })
 
   it("omits discussion links when the comment count is absent", (t) => {
