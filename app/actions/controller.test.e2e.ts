@@ -6,7 +6,7 @@ import { openFeed } from "../../test/browser.ts"
 describe("Story and profile navigation", () => {
   it("renders a story and its streamed replies", async (t) => {
     let page = await openFeed(t)
-    await page.getByRole("link", { name: "2 comments" }).click()
+    await page.getByRole("link", { name: "2 comments on Story 1", exact: true }).click()
     await page.getByRole("heading", { name: "Story 1", exact: true }).waitFor()
     await page.getByText("First comment", { exact: true }).waitFor()
     await page.getByText("Nested reply", { exact: true }).waitFor()

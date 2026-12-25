@@ -64,7 +64,7 @@ describe("Hidden controller", () => {
       Array.from(first.matchAll(/>Post (\d+)</g), (match) => Number(match[1])),
       ids.toReversed().slice(0, 30),
     )
-    assert.match(first, /href="\/hidden\?page=2">More</)
+    assert.match(first, /href="\/hidden\?page=2"[^>]*>More</)
     let second = await (await request("/hidden?page=2")).text()
     assert.equal(requests.length, 31)
     assert.match(second, />Post 9000</)

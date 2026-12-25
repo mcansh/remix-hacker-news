@@ -65,6 +65,7 @@ export function Feed(handle: Handle<Props>) {
                         name="intent"
                         value={intent}
                         type="submit"
+                        aria-label={`${hidden ? "Unhide" : "Hide"} ${story.title}`}
                       >
                         {intent}
                       </button>
@@ -72,7 +73,15 @@ export function Feed(handle: Handle<Props>) {
                     {story.descendants != null ? (
                       <>
                         {" | "}
-                        <a className="underline" href={routes.item.href({ id: story.id })}>
+                        <a
+                          className="underline"
+                          href={routes.item.href({ id: story.id })}
+                          aria-label={
+                            story.descendants === 0
+                              ? `Discuss ${story.title}`
+                              : `${story.descendants} ${commentText} on ${story.title}`
+                          }
+                        >
                           {story.descendants === 0
                             ? "discuss"
                             : `${story.descendants} ${commentText}`}
@@ -87,7 +96,11 @@ export function Feed(handle: Handle<Props>) {
         </ol>
 
         {hasMore && page != null ? (
-          <a href={`?page=${page + 1}`} className="ml-8 mt-8 block text-black">
+          <a
+            href={`?page=${page + 1}`}
+            className="ml-8 mt-8 block text-black"
+            aria-label="More stories"
+          >
             More
           </a>
         ) : null}

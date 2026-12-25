@@ -74,6 +74,7 @@ describe("Feed", () => {
     let feed = render(<Feed stories={stories} hidden />)
     t.after(feed.cleanup)
     assert.equal(feed.$("button")?.textContent, "unhide")
+    assert.equal(feed.$("button")?.getAttribute("aria-label"), "Unhide External story")
     assert.deepEqual(await submitStory(feed, 0), { id: "42", intent: "unhide" })
   })
 
@@ -81,6 +82,7 @@ describe("Feed", () => {
     let feed = render(<Feed stories={stories} page={2} hasMore />)
     t.after(feed.cleanup)
     assert.equal(feed.$('a[href="?page=3"]')?.textContent, "More")
+    assert.equal(feed.$('a[href="?page=3"]')?.getAttribute("aria-label"), "More stories")
     let last = render(<Feed stories={stories} page={3} hasMore={false} />)
     t.after(last.cleanup)
     assert.expect(last.container.textContent).not.toMatch(/More/)

@@ -105,8 +105,8 @@ describe("Home feed", () => {
     let page = await openFeed(t)
     for (let control of [
       page.getByRole("link", { name: "ada", exact: true }).first(),
-      page.getByRole("button", { name: "hide", exact: true }).first(),
-      page.getByRole("link", { name: "2 comments", exact: true }),
+      page.getByRole("button", { name: "Hide Story 1", exact: true }),
+      page.getByRole("link", { name: "2 comments on Story 1", exact: true }),
     ]) {
       assert.match(
         await control.evaluate((element) => getComputedStyle(element).textDecorationLine),
@@ -140,7 +140,7 @@ describe("Home feed", () => {
   it("keeps a hidden story out of the feed across reloads", async (t) => {
     let page = await openFeed(t)
     let first = page.getByRole("link", { name: "Story 1", exact: true })
-    await page.getByRole("button", { name: "hide" }).first().click()
+    await page.getByRole("button", { name: "Hide Story 1", exact: true }).click()
     await page.getByText("Story 31", { exact: true }).waitFor()
     assert.equal(await first.count(), 0)
     await page.reload()
@@ -150,7 +150,7 @@ describe("Home feed", () => {
 
   it("appends the last page without duplicating earlier stories", async (t) => {
     let page = await openFeed(t)
-    let more = page.getByRole("link", { name: "More", exact: true })
+    let more = page.getByRole("link", { name: "More stories", exact: true })
     await more.click()
     await page.getByText("Story 31", { exact: true }).waitFor()
     let titles = await page.getByRole("link", { name: /^Story \d+$/ }).allTextContents()

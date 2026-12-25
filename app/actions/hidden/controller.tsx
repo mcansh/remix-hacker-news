@@ -98,7 +98,11 @@ export const hiddenController = createController(routes.hidden, {
               <Feed stories={stories} hidden />
               <div class="flex gap-4 px-8 pb-4">
                 {page > 1 ? <a href={hiddenPage(page - 1)}>Previous</a> : null}
-                {hasMore ? <a href={hiddenPage(page + 1)}>More</a> : null}
+                {hasMore ? (
+                  <a href={hiddenPage(page + 1)} aria-label="More stories">
+                    More
+                  </a>
+                ) : null}
               </div>
             </>
           )}
