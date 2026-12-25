@@ -50,7 +50,7 @@ export function Feed(handle: Handle<Props>) {
                 </div>
                 <div className="text-muted text-subtext">
                   {story.score} {pointsText} by{" "}
-                  <a className="hover:underline" href={routes.user.href({ username: story.by })}>
+                  <a className="underline" href={routes.user.href({ username: story.by })}>
                     {story.by}
                   </a>{" "}
                   {story.relative_date}
@@ -58,7 +58,7 @@ export function Feed(handle: Handle<Props>) {
                   <form method="post" className="inline">
                     <input type="hidden" name="id" value={story.id} />
                     <button
-                      className="text-muted hover:underline"
+                      className="text-muted underline"
                       name="intent"
                       value={intent}
                       type="submit"
@@ -69,7 +69,7 @@ export function Feed(handle: Handle<Props>) {
                   {story.descendants != null ? (
                     <>
                       {" | "}
-                      <a className="hover:underline" href={routes.item.href({ id: story.id })}>
+                      <a className="underline" href={routes.item.href({ id: story.id })}>
                         {story.descendants === 0
                           ? "discuss"
                           : `${story.descendants} ${commentText}`}

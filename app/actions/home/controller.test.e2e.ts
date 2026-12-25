@@ -101,6 +101,20 @@ describe("Home feed", () => {
     assert.equal(await page.getByRole("main").count(), 1)
   })
 
+  it("underlines feed metadata controls at rest", async (t) => {
+    let page = await openFeed(t)
+    for (let control of [
+      page.getByRole("link", { name: "ada", exact: true }).first(),
+      page.getByRole("button", { name: "hide", exact: true }).first(),
+      page.getByRole("link", { name: "2 comments", exact: true }),
+    ]) {
+      assert.match(
+        await control.evaluate((element) => getComputedStyle(element).textDecorationLine),
+        /underline/,
+      )
+    }
+  })
+
   it("loads the site icon and feed styles from the built Worker", async (t) => {
     let page = await openFeed(t)
     let logo = page.getByRole("img", { name: "remix logo" })
