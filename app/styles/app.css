@@ -3,13 +3,13 @@
 @theme {
   --default-font-family: Verdana;
 
-  --text-subtext: 0.75rem;
+  --text-subtext: 8pt;
   --text-base: 10pt;
 
   --color-primary: #ff6600;
   --color-bg: #f6f6ef;
-  --color-muted: #595959;
-  --color-default: #666666;
+  --color-muted: #6e6e6e;
+  --color-default: #6e6e6e;
   --color-black: #000000;
   --color-white: #ffffff;
 }

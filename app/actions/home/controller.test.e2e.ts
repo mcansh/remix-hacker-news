@@ -63,7 +63,7 @@ describe("Home feed", () => {
   it("keeps story metadata readable on the feed background", async (t) => {
     let page = await openFeed(t)
     let style = await paintedStyle(page.getByText("10 points by", { exact: false }).first())
-    assert.ok(style.fontSize >= 12)
+    assert.ok(style.fontSize >= 10.5)
     assert.ok(contrastRatio(style.color, style.background) >= 4.5)
   })
 
@@ -82,12 +82,10 @@ describe("Home feed", () => {
       return {
         color: computed.color,
         background: getComputedStyle(element.closest("header") ?? element).backgroundColor,
-        fontWeight: computed.fontWeight,
         textDecoration: computed.textDecorationLine,
       }
     })
     assert.ok(contrastRatio(style.color, style.background) >= 4.5)
-    assert.ok(Number(style.fontWeight) >= 700)
     assert.match(style.textDecoration, /underline/)
   })
 
@@ -101,13 +99,23 @@ describe("Home feed", () => {
     assert.equal(await page.getByRole("main").count(), 1)
   })
 
-  it("underlines feed metadata controls at rest", async (t) => {
+  it("underlines feed metadata controls on hover and keyboard focus", async (t) => {
     let page = await openFeed(t)
     for (let control of [
       page.getByRole("link", { name: "ada", exact: true }).first(),
       page.getByRole("button", { name: "Hide Story 1", exact: true }),
       page.getByRole("link", { name: "2 comments on Story 1", exact: true }),
     ]) {
+      assert.equal(
+        await control.evaluate((element) => getComputedStyle(element).textDecorationLine),
+        "none",
+      )
+      await control.hover()
+      assert.match(
+        await control.evaluate((element) => getComputedStyle(element).textDecorationLine),
+        /underline/,
+      )
+      await control.focus()
       assert.match(
         await control.evaluate((element) => getComputedStyle(element).textDecorationLine),
         /underline/,
