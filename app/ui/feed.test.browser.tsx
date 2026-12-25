@@ -89,6 +89,7 @@ describe("Feed", () => {
     t.after(feed.cleanup)
     assert.equal(feed.$('a[href="?page=3"]')?.textContent, "More")
     assert.equal(feed.$('a[href="?page=3"]')?.getAttribute("aria-label"), "More stories")
+    assert.equal(feed.$('a[href="?page=3"]')?.getAttribute("data-rmx-reset-scroll"), "manual")
     let last = render(<Feed stories={stories} page={3} hasMore={false} />)
     t.after(last.cleanup)
     assert.expect(last.container.textContent).not.toMatch(/More/)

@@ -68,7 +68,7 @@ describe("Hidden controller", () => {
     let second = await (await request("/hidden?page=2")).text()
     assert.equal(requests.length, 31)
     assert.match(second, />Post 9000</)
-    assert.match(second, /href="\/hidden">Previous</)
+    assert.match(second, /href="\/hidden"[^>]*>Previous</)
     assert.doesNotMatch(second, />More</)
     assertRedirect(await request("/hidden?page=2", { intent: "unhide", id: "9000" }), "/hidden")
     assert.deepEqual(await (await request("/session")).json(), {
