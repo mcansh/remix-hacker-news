@@ -3,6 +3,7 @@ import type { TestContext } from "remix/test"
 import { describe, it } from "remix/test"
 
 import { createRouteTestRouter, assertRedirect, testUrl } from "../../../test/router.ts"
+import { sessionHeader } from "../../../test/session.ts"
 import { routes } from "../../routes.ts"
 import { homeController } from "./controller.tsx"
 
@@ -50,5 +51,23 @@ describe("Home controller", () => {
     for (let page of ["1", "0", "-1", "1.5", "abc", "Infinity", "999999999999999999"]) {
       assertRedirect(await router.fetch(testUrl(`/?page=${page}&keep=yes`)), "/?keep=yes")
     }
+  })
+
+  it("hides a story from later home responses in the same session", async (t) => {
+    let router = createRouter(t)
+    let hidden = await router.fetch(
+      new Request(testUrl("/"), {
+        method: "POST",
+        body: new URLSearchParams({ intent: "hide", id: "51039008" }),
+      }),
+    )
+    assertRedirect(hidden, "/")
+    let cookie = sessionHeader(hidden)
+    let html = await (
+      await router.fetch(new Request(testUrl("/"), { headers: { Cookie: cookie } }))
+    ).text()
+    assert.doesNotMatch(html, />Story 1</)
+    assert.match(html, />Story 2</)
+    assert.match(html, /name="intent"[^>]*value="hide"/)
   })
 })
