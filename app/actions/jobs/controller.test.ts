@@ -19,7 +19,7 @@ describe("Jobs controller", () => {
     let response = await router.fetch(testUrl("/jobs"))
     assert.equal(response.status, 200)
     let html = await response.text()
-    assert.match(html, /<title>Remix Hacker News<\/title>/)
+    assert.match(html, /<title>Jobs \| Remix Hacker News<\/title>/)
     assert.match(html, />Story 1</)
     assert.match(html, /name="intent"[^>]*value="hide"/)
   })

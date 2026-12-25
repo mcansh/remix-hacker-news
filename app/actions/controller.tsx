@@ -82,8 +82,13 @@ export const controller = createController(routes, {
       )
     },
 
-    async login() {
-      return new Response("404 | Not Found", { status: 404 })
+    async login(context) {
+      return context.render(
+        <Document title="Login | Remix Hacker News">
+          <p>404 | Not Found</p>
+        </Document>,
+        { status: 404 },
+      )
     },
 
     async news(context) {
@@ -94,7 +99,7 @@ export const controller = createController(routes, {
 
     async submit(context) {
       return context.render(
-        <Document>
+        <Document title="Submit | Remix Hacker News">
           <Feed stories={[]} />
         </Document>,
       )

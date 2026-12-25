@@ -91,6 +91,16 @@ describe("Root controller", () => {
     assert.equal(unrelated.status, 404)
   })
 
+  it("gives login and submit unique document titles", async (t) => {
+    let router = createRouter(t)
+    let login = await router.fetch(testUrl("/login"))
+    assert.equal(login.status, 404)
+    assert.match(await login.text(), /<title>Login \| Remix Hacker News<\/title>/)
+    let submit = await router.fetch(testUrl("/submit"))
+    assert.equal(submit.status, 200)
+    assert.match(await submit.text(), /<title>Submit \| Remix Hacker News<\/title>/)
+  })
+
   it("renders the user profile with the configured document assets", async (t) => {
     let router = createRouter(t)
     let response = await router.fetch(testUrl(routes.user.href({ username: "ada" })))
