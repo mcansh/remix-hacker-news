@@ -55,6 +55,14 @@ describe("Root controller", () => {
     assert.match(html, /karma: 1/)
   })
 
+  it("announces the comment loading fallback", async (t) => {
+    let router = createRouter(t)
+    let html = await (await router.fetch(testUrl("/item/51039008"))).text()
+    assert.match(html, /role="status"/)
+    assert.match(html, /aria-live="polite"/)
+    assert.match(html, /Loading Comments\.\.\./)
+  })
+
   it("returns a comments fragment without the page shell", async (t) => {
     let router = createRouter(t)
     let response = await router.fetch(testUrl(routes.comments.href({ id: 51039008 })))

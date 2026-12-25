@@ -43,7 +43,11 @@ export const controller = createController(routes, {
               <Frame
                 src={routes.comments.href({ id: story.id })}
                 name="comments"
-                fallback={<div className="mt-4">Loading Comments...</div>}
+                fallback={
+                  <div className="mt-4" role="status" aria-live="polite">
+                    Loading Comments...
+                  </div>
+                }
               />
             ) : null}
           </div>
