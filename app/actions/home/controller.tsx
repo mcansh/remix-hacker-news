@@ -29,7 +29,7 @@ export const homeController = createController(routes.home, {
 
       return context.render(
         <Document>
-          <Feed stories={stories} page={page} hasMore={has_more} />
+          <Feed stories={stories} page={page} hasMore={has_more} heading="Top stories" />
         </Document>,
       )
     },

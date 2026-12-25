@@ -115,7 +115,7 @@ describe("Root controller", () => {
     assert.equal(response.status, 200)
     let html = await response.text()
     assert.expect(html).toContain("<title>ada | Remix Hacker News</title>")
-    assert.expect(html).toContain("user: ada")
+    assert.expect(html).toContain("<h1>user: ada</h1>")
     assert.expect(html).toContain("karma: 42")
     assert.expect(html).toContain("<p>hi</p>")
     assert.expect(html).toMatch(/<link [^>]*href="\/favicon.svg"[^>]*rel="icon"/)

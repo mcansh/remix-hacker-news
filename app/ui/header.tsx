@@ -32,7 +32,7 @@ export function Header() {
         className="mb-2.5 mr-2.5 flex shrink-0 items-center sm:mb-0"
       >
         <img height={20} width={20} src="/favicon.svg" alt="remix logo" />
-        <h1 className="ml-1 font-bold">Hacker News</h1>
+        <span className="ml-1 font-bold">Hacker News</span>
       </a>
       <nav className="flex w-full min-w-0 justify-between">
         <ul className="flex min-w-0 flex-wrap items-center gap-y-1 divide-x whitespace-nowrap">

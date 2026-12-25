@@ -23,7 +23,8 @@ describe("Header", () => {
   it("marks the current feed and lists the public navigation links", async (t) => {
     let router = createRouter(t)
     let html = await (await router.fetch(testUrl("/newest"))).text()
-    assert.match(html, /<h1 class="ml-1 font-bold">Hacker News<\/h1>/)
+    assert.match(html, /<span class="ml-1 font-bold">Hacker News<\/span>/)
+    assert.equal(html.match(/<h1[\s>]/g)?.length, 1)
     assert.match(html, /aria-current="page" href="\/newest"[^>]*>new</)
     assert.match(html, /href="\/front"[^>]*>past</)
     assert.match(html, /href="\/ask"[^>]*>ask</)

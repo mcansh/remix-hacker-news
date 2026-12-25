@@ -60,12 +60,13 @@ export const frontController = createController(routes.front, {
                 {date < today ? <> Go forward a {dateLinks(date, 1, today)}.</> : null}
               </p>
             </div>
-            <Feed stories={stories} />
+            <Feed stories={stories} heading="Past" />
           </Document>,
         )
       } catch (error) {
         return context.render(
           <Document>
+            <h1 class="sr-only">Past</h1>
             <p>failed to load front stories</p>
           </Document>,
           { status: 503 },

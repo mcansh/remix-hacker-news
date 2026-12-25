@@ -121,6 +121,12 @@ describe("Home feed", () => {
     assert.equal(await page.locator("ol > li").count(), 30)
   })
 
+  it("exposes a single page heading", async (t) => {
+    let page = await openFeed(t)
+    assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1)
+    assert.equal(await page.getByRole("heading", { name: "Top stories", exact: true }).count(), 1)
+  })
+
   it("loads the site icon and feed styles from the built Worker", async (t) => {
     let page = await openFeed(t)
     let logo = page.getByRole("img", { name: "remix logo" })

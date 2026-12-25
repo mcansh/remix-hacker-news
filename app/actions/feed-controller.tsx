@@ -7,6 +7,13 @@ import { routes } from "../routes.ts"
 import { Document } from "../ui/document.tsx"
 import { Feed } from "../ui/feed.tsx"
 
+const feedHeadings = {
+  ask: "Ask",
+  show: "Show",
+  jobs: "Jobs",
+  newest: "New links",
+} as const
+
 export function createFeedController(
   name: "ask" | "show" | "jobs" | "newest",
   endpoint: FeedEndpoint,
@@ -23,7 +30,7 @@ export function createFeedController(
         let { stories } = await api.get_posts(endpoint, getHiddenPostIdsFromSession())
         return context.render(
           <Document title={title}>
-            <Feed stories={stories} />
+            <Feed stories={stories} heading={feedHeadings[name]} />
           </Document>,
         )
       },

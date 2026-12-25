@@ -82,6 +82,7 @@ export const hiddenController = createController(routes.hidden, {
 
       return context.render(
         <Document title="Hidden | Remix Hacker News">
+          <h1 class="px-8 pt-4 text-black">Hidden stories</h1>
           {hidden.length === 0 ? (
             <p class="px-8 py-4">No hidden stories.</p>
           ) : (

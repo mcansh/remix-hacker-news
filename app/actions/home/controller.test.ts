@@ -20,6 +20,8 @@ describe("Home controller", () => {
     assert.equal(response.headers.get("X-Robots-Tag"), "noindex, nofollow")
     let html = await response.text()
     assert.match(html, /<title>Remix Hacker News<\/title>/)
+    assert.equal(html.match(/<h1[\s>]/g)?.length, 1)
+    assert.match(html, /<h1 class="sr-only">Top stories<\/h1>/)
     assert.ok(html.includes('<meta name="robots" content="noindex, nofollow"'))
     assert.ok(html.includes('<meta name="description" content="Hacker News made with Remix.run"'))
     assert.ok(html.includes('<link rel="canonical" href="https://example.test/?page=2"'))

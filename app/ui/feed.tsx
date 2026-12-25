@@ -3,17 +3,20 @@ import type { Handle } from "remix/component"
 import type { Feed } from "../lib/api.ts"
 import { routes } from "../routes.ts"
 
-type Props = { stories: Feed; hidden?: boolean } & (
+type Props = { stories: Feed; hidden?: boolean; heading?: string; headingVisible?: boolean } & (
   | { hasMore?: never; page?: never }
   | { hasMore: boolean; page: number }
 )
 
 export function Feed(handle: Handle<Props>) {
   return () => {
-    let { hasMore, page, stories, hidden } = handle.props
+    let { hasMore, page, stories, hidden, heading, headingVisible } = handle.props
     let intent = hidden ? "unhide" : "hide"
     return (
       <div className="my-2.5 px-2.5 py-1">
+        {heading ? (
+          <h1 className={headingVisible ? "px-0 pb-2 text-black" : "sr-only"}>{heading}</h1>
+        ) : null}
         <ol className="list-none space-y-2.5" start={stories[0]?.number ?? 1}>
           {stories.map((story) => {
             let commentText = story.descendants === 1 ? "comment" : "comments"
