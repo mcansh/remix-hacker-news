@@ -36,7 +36,7 @@ export const controller = createController(routes, {
             </p>
 
             {story.text ? (
-              <div className="mt-2 text-black" innerHTML={unsafeHTML(story.text)} />
+              <div className="hn-html mt-2 text-black" innerHTML={unsafeHTML(story.text)} />
             ) : null}
 
             {story.kids?.length ? (
@@ -141,7 +141,7 @@ function Comments(handle: Handle<{ comments: Array<Comment> | undefined; depth?:
               {comment.by} {comment.relative_date}
             </p>
             {comment.text ? (
-              <div className="text-black" innerHTML={unsafeHTML(comment.text)} />
+              <div className="hn-html text-black" innerHTML={unsafeHTML(comment.text)} />
             ) : null}
             {comment.kids == undefined || comment.kids.length === 0 ? null : (
               <Comments comments={comment.kids} depth={depth + 1} />

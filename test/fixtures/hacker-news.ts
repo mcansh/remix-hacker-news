@@ -36,6 +36,7 @@ export function hackerNews(url: URL) {
       time,
       descendants: 21,
       kids: Array.from({ length: 21 }, (_, i) => 801 + i),
+      text: `<p>https://example.com/${"segment/".repeat(40)}</p><pre>${"x".repeat(120)}</pre>`,
     }
   }
   if (id >= 801 && id <= 821) {

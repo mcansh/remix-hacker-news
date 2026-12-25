@@ -13,6 +13,20 @@ describe("Story and profile navigation", () => {
     assert.equal(await page.getByText("Loading Comments...").count(), 0)
   })
 
+  it("keeps long story HTML inside a 320px viewport", async (t) => {
+    let page = await openFeed(t)
+    await page.goto("/item/800")
+    await page.getByRole("heading", { name: "Busy thread", exact: true }).waitFor()
+    await page.setViewportSize({ width: 320, height: 800 })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+    let pre = page.locator("pre")
+    assert.equal(await pre.evaluate((element) => getComputedStyle(element).overflowX), "auto")
+    assert.equal(
+      await pre.evaluate((element) => element.getBoundingClientRect().width <= 320),
+      true,
+    )
+  })
+
   it("loads the remaining discussion in order as the reader scrolls", async (t) => {
     let page = await openFeed(t)
     await page.goto("/item/800")

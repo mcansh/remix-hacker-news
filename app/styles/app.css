@@ -13,3 +13,12 @@
   --color-black: #000000;
   --color-white: #ffffff;
 }
+
+.hn-html {
+  overflow-wrap: anywhere;
+}
+
+.hn-html pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
