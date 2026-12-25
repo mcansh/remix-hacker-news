@@ -98,9 +98,17 @@ export const hiddenController = createController(routes.hidden, {
               ) : null}
               <Feed stories={stories} hidden />
               <div class="flex gap-4 px-8 pb-4">
-                {page > 1 ? <a href={hiddenPage(page - 1)}>Previous</a> : null}
+                {page > 1 ? (
+                  <a href={hiddenPage(page - 1)} data-rmx-reset-scroll="manual">
+                    Previous
+                  </a>
+                ) : null}
                 {hasMore ? (
-                  <a href={hiddenPage(page + 1)} aria-label="More stories">
+                  <a
+                    href={hiddenPage(page + 1)}
+                    aria-label="More stories"
+                    data-rmx-reset-scroll="manual"
+                  >
                     More
                   </a>
                 ) : null}

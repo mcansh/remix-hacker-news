@@ -107,6 +107,7 @@ export function Feed(handle: Handle<Props>) {
             href={`?page=${page + 1}`}
             className="ml-8 mt-8 block text-black"
             aria-label="More stories"
+            data-rmx-reset-scroll="manual"
           >
             More
           </a>
