@@ -87,6 +87,10 @@ function getStaticPropertyName(
   return null
 }
 
+function isValidIdentifierName(name: string): boolean {
+  return /^[A-Za-z_$][\w$]*$/.test(name)
+}
+
 function getHeaderPropertyKeyFixText(
   node: ESTree.IdentifierName | ESTree.StringLiteral,
   canonicalName: string,
@@ -96,6 +100,18 @@ function getHeaderPropertyKeyFixText(
   }
 
   return canonicalName
+}
+
+function getShorthandHeaderPropertyFixText(
+  property: ESTree.ObjectProperty | ESTree.ObjectMethodProperty,
+  canonicalName: string,
+): string | null {
+  if (property.method || !property.shorthand || property.key.type !== "Identifier") {
+    return null
+  }
+
+  let keyText = isValidIdentifierName(canonicalName) ? canonicalName : quoteLike('"', canonicalName)
+  return `${keyText}: ${property.key.name}`
 }
 
 function isHeaderPropertyKey(
@@ -108,6 +124,7 @@ function reportHeaderName(
   context: Context,
   node: ESTree.IdentifierName | ESTree.StringLiteral,
   name: string,
+  property?: ESTree.ObjectProperty | ESTree.ObjectMethodProperty,
 ): void {
   if (!headerNamePattern.test(name)) {
     return
@@ -122,6 +139,12 @@ function reportHeaderName(
     node,
     message: `Use canonical HTTP header name '${canonicalName}'.`,
     fix(fixer: Fixer) {
+      let shorthandFix =
+        property == null ? null : getShorthandHeaderPropertyFixText(property, canonicalName)
+      if (shorthandFix != null && property != null) {
+        return fixer.replaceText(property, shorthandFix)
+      }
+
       return fixer.replaceText(node, getHeaderPropertyKeyFixText(node, canonicalName))
     },
   })
@@ -142,7 +165,7 @@ function checkHeadersInitObject(context: Context, node: ESTree.ObjectExpression)
       continue
     }
 
-    reportHeaderName(context, property.key, headerName)
+    reportHeaderName(context, property.key, headerName, property)
   }
 }
 
