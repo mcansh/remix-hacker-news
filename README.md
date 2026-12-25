@@ -45,6 +45,8 @@ The Worker tests use test-only session secrets and intercept outbound Hacker New
 
 Application tests live beside the modules they exercise. Shared fixtures and helpers live in `test/`.
 
+GitHub Actions runs the same suites on pushes to `main` and on pull requests. The workflow installs Node and pnpm with Nub, installs dependencies from the lockfile, builds the app, and runs the unit, Oxlint, integration, browser, and e2e tests.
+
 ## Data and sessions
 
 Firebase supplies the live feeds, profiles and discussion threads. Past uses Algolia's

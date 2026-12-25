@@ -1,0 +1,43 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Nub
+        uses: nubjs/setup-nub@8c7bade1432a9acf9a7ad169aa7288713d046161 # v0.6.2
+
+      - name: Install dependencies
+        run: nub install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: nub exec playwright install --with-deps chromium
+
+      - name: Build
+        run: nub run build
+
+      - name: Run unit tests
+        run: nub run test:unit
+
+      - name: Run Oxlint rule tests
+        run: nub run test:oxlint
+
+      - name: Run integration tests
+        run: nub run test:integration
+
+      - name: Run browser tests
+        run: nub run test:browser
+
+      - name: Run e2e tests
+        run: nub run test:e2e
