@@ -48,7 +48,7 @@ export function Feed(handle: Handle<Props>) {
                     </>
                   ) : null}
                 </div>
-                <div className="text-neutral-400 text-subtext">
+                <div className="text-muted text-subtext">
                   {story.score} {pointsText} by{" "}
                   <a className="hover:underline" href={routes.user.href({ username: story.by })}>
                     {story.by}
@@ -58,7 +58,7 @@ export function Feed(handle: Handle<Props>) {
                   <form method="post" className="inline">
                     <input type="hidden" name="id" value={story.id} />
                     <button
-                      className="text-neutral-400 hover:underline"
+                      className="text-muted hover:underline"
                       name="intent"
                       value={intent}
                       type="submit"

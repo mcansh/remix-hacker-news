@@ -17,6 +17,44 @@ describe("Home feed", () => {
     }
   })
 
+  it("keeps story metadata readable on the feed background", async (t) => {
+    let page = await openFeed(t)
+    let result = await page
+      .getByText("10 points by", { exact: false })
+      .first()
+      .evaluate((element) => {
+        function parse(color: string) {
+          let match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)
+          if (!match) throw new Error(color)
+          return [Number(match[1]), Number(match[2]), Number(match[3])] as const
+        }
+        function luminance([r, g, b]: readonly [number, number, number]) {
+          let channels = [r, g, b].map((value) => {
+            let channel = value / 255
+            return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+          })
+          return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+        }
+        function background(node: Element | null): string {
+          while (node) {
+            let color = getComputedStyle(node).backgroundColor
+            if (color !== "rgba(0, 0, 0, 0)" && color !== "transparent") return color
+            node = node.parentElement
+          }
+          return "rgb(255, 255, 255)"
+        }
+        let style = getComputedStyle(element)
+        let fg = luminance(parse(style.color))
+        let bg = luminance(parse(background(element)))
+        return {
+          fontSize: Number.parseFloat(style.fontSize),
+          contrast: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05),
+        }
+      })
+    assert.ok(result.fontSize >= 12)
+    assert.ok(result.contrast >= 4.5)
+  })
+
   it("loads the site icon and feed styles from the built Worker", async (t) => {
     let page = await openFeed(t)
     let logo = page.getByRole("img", { name: "remix logo" })
