@@ -27,6 +27,17 @@ describe("Story and profile navigation", () => {
     )
   })
 
+  it("underlines links inside story HTML", async (t) => {
+    let page = await openFeed(t)
+    await page.goto("/item/800")
+    let link = page.getByRole("link", { name: "example link", exact: true })
+    await link.waitFor()
+    assert.match(
+      await link.evaluate((element) => getComputedStyle(element).textDecorationLine),
+      /underline/,
+    )
+  })
+
   it("loads the remaining discussion in order as the reader scrolls", async (t) => {
     let page = await openFeed(t)
     await page.goto("/item/800")

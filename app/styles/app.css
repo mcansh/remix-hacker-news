@@ -22,3 +22,8 @@
   max-width: 100%;
   overflow-x: auto;
 }
+
+.hn-html a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
