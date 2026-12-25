@@ -15,9 +15,11 @@ const links = [
 export function Header() {
   let context = getContext()
   let hiddenPosts = getHiddenPostIdsFromSession().length
+  let current =
+    "aria-[current='page']:font-bold aria-[current='page']:underline aria-[current='page']:underline-offset-2"
   let linkClass = hiddenPosts
-    ? "px-0.5 min-[360px]:px-1 min-[448px]:px-2.5 aria-[current='page']:text-white"
-    : "px-1 min-[375px]:px-2.5 aria-[current='page']:text-white"
+    ? `px-0.5 min-[360px]:px-1 min-[448px]:px-2.5 ${current}`
+    : `px-1 min-[375px]:px-2.5 ${current}`
 
   function isActivePage(href: string) {
     return context.url.pathname === href

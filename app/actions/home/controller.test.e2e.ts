@@ -73,6 +73,24 @@ describe("Home feed", () => {
     assert.ok(contrastRatio(style.color, style.background) >= 4.5)
   })
 
+  it("marks the current nav link with black underlined text", async (t) => {
+    let page = await openFeed(t, "/newest")
+    let current = page.getByRole("link", { name: "new", exact: true })
+    assert.equal(await current.getAttribute("aria-current"), "page")
+    let style = await current.evaluate((element) => {
+      let computed = getComputedStyle(element)
+      return {
+        color: computed.color,
+        background: getComputedStyle(element.closest("header") ?? element).backgroundColor,
+        fontWeight: computed.fontWeight,
+        textDecoration: computed.textDecorationLine,
+      }
+    })
+    assert.ok(contrastRatio(style.color, style.background) >= 4.5)
+    assert.ok(Number(style.fontWeight) >= 700)
+    assert.match(style.textDecoration, /underline/)
+  })
+
   it("loads the site icon and feed styles from the built Worker", async (t) => {
     let page = await openFeed(t)
     let logo = page.getByRole("img", { name: "remix logo" })
