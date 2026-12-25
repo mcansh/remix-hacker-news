@@ -25,6 +25,8 @@ describe("Document", () => {
     assert.ok(html.includes('<meta name="robots" content="noindex, nofollow"'))
     assert.ok(html.includes('<link rel="canonical" href="https://example.test/?page=2"'))
     assert.ok(html.includes('<meta name="viewport" content="width=device-width, initial-scale=1"'))
+    assert.match(html, /<a href="#main-content"[^>]*>Skip to content<\/a>/)
+    assert.match(html, /<main id="main-content"/)
   })
 
   it("uses the route title when a feed supplies one", async (t) => {

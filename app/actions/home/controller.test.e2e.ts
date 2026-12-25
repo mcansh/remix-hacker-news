@@ -91,6 +91,16 @@ describe("Home feed", () => {
     assert.match(style.textDecoration, /underline/)
   })
 
+  it("moves keyboard focus from the skip link to main content", async (t) => {
+    let page = await openFeed(t)
+    await page.keyboard.press("Tab")
+    let skip = page.getByRole("link", { name: "Skip to content", exact: true })
+    assert.equal(await skip.evaluate((element) => element === document.activeElement), true)
+    await page.keyboard.press("Enter")
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "main-content")
+    assert.equal(await page.getByRole("main").count(), 1)
+  })
+
   it("loads the site icon and feed styles from the built Worker", async (t) => {
     let page = await openFeed(t)
     let logo = page.getByRole("img", { name: "remix logo" })
