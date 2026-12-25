@@ -38,7 +38,7 @@ describe("Newest controller", () => {
       await router.fetch(new Request(testUrl("/newest"), { headers: { Cookie: cookie } }))
     ).text()
     assert.doesNotMatch(html, />Story 1</)
-    assert.match(html, />Story 2</)
+    assert.match(html, /Story 2/)
     assert.match(html, /href="\/hidden"[^>]*>hidden <span class="text-\[10px\]">\(1\)<\/span>/)
   })
 })

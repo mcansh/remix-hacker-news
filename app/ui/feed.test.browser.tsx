@@ -29,9 +29,15 @@ describe("Feed", () => {
     t.after(cleanup)
     let links = Array.from(container.querySelectorAll("a"))
     function href(label: string) {
-      return links.find((link) => link.textContent === label)?.getAttribute("href")
+      return links
+        .find(
+          (link) =>
+            link.textContent === label || link.textContent === `${label} (opens in new tab)`,
+        )
+        ?.getAttribute("href")
     }
     assert.equal(href("External story"), "https://example.org/story")
+    assert.expect(container.textContent).toMatch(/External story \(opens in new tab\)/)
     assert.expect(container.textContent).toMatch(/\(example\.org\)/)
     assert.equal(href("Ask HN"), "/item/53")
     assert.equal(href("ada"), "/user/ada")

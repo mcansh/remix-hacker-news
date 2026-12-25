@@ -14,7 +14,7 @@ function navigation(t: TestContext, today: string) {
     let response = await router.fetch(testUrl(`/front?day=${day}`))
     assert.equal(response.status, 200)
     let html = await response.text()
-    let forward = html.split("Go forward")[1] ?? ""
+    let forward = html.split(" Go forward a ")[1] ?? ""
     return Array.from(forward.matchAll(/href="\/front\?day=([\d-]+)"/g), (match) => match[1])
   }
 }

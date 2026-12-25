@@ -31,14 +31,15 @@ export function Feed(handle: Handle<Props>) {
                       <a
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mr-2 inline-block text-black"
+                        className="mr-2 inline-block py-0.5 text-black"
                         href={story.url}
                       >
                         {story.title}
+                        <span className="sr-only"> (opens in new tab)</span>
                       </a>
                     ) : (
                       <a
-                        className="mr-2 inline-block text-black"
+                        className="mr-2 inline-block py-0.5 text-black"
                         href={routes.item.href({ id: story.id })}
                       >
                         {story.title}
@@ -56,7 +57,10 @@ export function Feed(handle: Handle<Props>) {
                   </div>
                   <div className="text-muted text-subtext">
                     {story.score} {pointsText} by{" "}
-                    <a className="underline" href={routes.user.href({ username: story.by })}>
+                    <a
+                      className="inline-block py-0.5 underline"
+                      href={routes.user.href({ username: story.by })}
+                    >
                       {story.by}
                     </a>{" "}
                     {story.relative_date}
@@ -64,7 +68,7 @@ export function Feed(handle: Handle<Props>) {
                     <form method="post" className="inline">
                       <input type="hidden" name="id" value={story.id} />
                       <button
-                        className="text-muted underline"
+                        className="py-0.5 text-muted underline"
                         name="intent"
                         value={intent}
                         type="submit"
@@ -77,7 +81,7 @@ export function Feed(handle: Handle<Props>) {
                       <>
                         {" | "}
                         <a
-                          className="underline"
+                          className="inline-block py-0.5 underline"
                           href={routes.item.href({ id: story.id })}
                           aria-label={
                             story.descendants === 0

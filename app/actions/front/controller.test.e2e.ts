@@ -13,13 +13,13 @@ describe("Past feed", () => {
       assert.equal(new URL(page.url()).searchParams.get("day"), day)
     }
 
-    await navigation.getByRole("link", { name: "day", exact: true }).first().click()
+    await navigation.getByRole("link", { name: "Go back a day", exact: true }).click()
     await checkDate("2024-02-29", "February 29, 2024")
 
-    await navigation.getByRole("link", { name: "year", exact: true }).last().click()
+    await navigation.getByRole("link", { name: "Go forward a year", exact: true }).click()
     await checkDate("2025-02-28", "February 28, 2025")
 
-    await navigation.getByRole("link", { name: "month", exact: true }).last().click()
+    await navigation.getByRole("link", { name: "Go forward a month", exact: true }).click()
     await checkDate("2025-03-28", "March 28, 2025")
   })
 })

@@ -69,7 +69,7 @@ describe("Home controller", () => {
       await router.fetch(new Request(testUrl("/"), { headers: { Cookie: cookie } }))
     ).text()
     assert.doesNotMatch(html, />Story 1</)
-    assert.match(html, />Story 2</)
+    assert.match(html, /Story 2/)
     assert.match(html, /name="intent"[^>]*value="hide"/)
   })
 })

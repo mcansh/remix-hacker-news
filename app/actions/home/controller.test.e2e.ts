@@ -159,9 +159,9 @@ describe("Home feed", () => {
     let more = page.getByRole("link", { name: "More stories", exact: true })
     await more.click()
     await page.getByText("Story 31", { exact: true }).waitFor()
-    let titles = await page.getByRole("link", { name: /^Story \d+$/ }).allTextContents()
+    let titles = await page.getByRole("link", { name: /^Story \d+/ }).allTextContents()
     assert.deepEqual(
-      titles,
+      titles.map((title) => title.replace(" (opens in new tab)", "")),
       Array.from({ length: 31 }, (_, i) => `Story ${i + 1}`),
     )
     assert.equal(await more.count(), 0)

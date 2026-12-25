@@ -25,7 +25,11 @@ function dateLinks(date: Date, direction: 1 | -1, today: Date) {
     return (
       <>
         {separators[index]}
-        <a class="underline" href={href}>
+        <a
+          class="underline"
+          href={href}
+          aria-label={direction < 0 ? `Go back a ${label}` : `Go forward a ${label}`}
+        >
           {label}
         </a>
       </>

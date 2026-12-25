@@ -38,6 +38,6 @@ describe("Ask controller", () => {
       await router.fetch(new Request(testUrl("/ask"), { headers: { Cookie: cookie } }))
     ).text()
     assert.doesNotMatch(html, />Story 1</)
-    assert.match(html, />Story 2</)
+    assert.match(html, /Story 2/)
   })
 })
