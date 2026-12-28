@@ -20,5 +20,9 @@ minimumReleaseAgeExclude:
   - "pitlane"
   - "remix"
 
+# @remix-run/test@1.2.2 still requires esbuild ^0.27.1. GHSA-g7r4-m6w7-qqqr is patched in 0.28.1.
+overrides:
+  esbuild: ">=0.28.1"
+
 update:
   githubActions: true
